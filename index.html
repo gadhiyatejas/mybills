@@ -20,7 +20,7 @@
   .link{background:none;border:none;color:#B7CBC7;font-size:13px;text-decoration:underline;cursor:pointer;padding:8px}
   .fp{width:76px;height:76px;border-radius:38px;background:#174A44;display:flex;align-items:center;justify-content:center;animation:pulse 1.6s ease-in-out infinite}
   .hide{display:none !important}
-  #frame{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#F5F6F4;opacity:0;transition:opacity .35s ease}
+  #frame{z-index:2;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#F5F6F4;opacity:0;transition:opacity .35s ease}
   #frame.on{opacity:1}
   .spin{width:28px;height:28px;border:3px solid #23564F;border-top-color:#5EEAD4;border-radius:50%;animation:sp 1s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
@@ -44,6 +44,10 @@
   <a class="btn hide" id="open" href="#">Open My Bills</a>
   <button class="btn ghost hide" id="install">Install app</button>
   <button class="link hide" id="skip">Not now</button>
+  <div id="bar" class="hide" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:5;display:flex;gap:8px;justify-content:center">
+    <button class="btn" style="height:44px;padding:0 18px;font-size:14px;animation:none" onclick="go()">Try again</button>
+    <a class="btn ghost" style="height:44px;padding:0 18px;font-size:14px;background:#0F3D38;animation:none" id="inchrome2" href="#">Open in Chrome</a>
+  </div>
   <button class="link hide" id="lockoff">Turn off fingerprint lock</button>
   <p id="tip" class="hide">To get My Bills in your app drawer: Chrome menu ⋮ › <b>Install app</b> (or <b>Add to Home screen › Install</b>).</p>
 </main>
@@ -59,7 +63,7 @@
   var ok = /^https:\/\/script\.google\.com\/.+\/exec/.test(APP_LINK);
   var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone || /source=app/.test(location.search);
   var hasWebAuthn = !!(window.PublicKeyCredential && navigator.credentials);
-  $('open').href = ok ? APP_LINK : '#'; $('inchrome').href = ok ? APP_LINK : '#';
+  $('open').href = ok ? APP_LINK : '#'; $('inchrome').href = ok ? APP_LINK : '#'; $('inchrome2').href = ok ? APP_LINK : '#';
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
@@ -70,20 +74,17 @@
   // If they don't load (for example Chrome blocks Google's sign-in inside apps), offers to open them in Chrome.
   var waitTimer;
   function go() {
-    $('msg').textContent = 'Opening your bills…'; hide('unlock', 'setup', 'skip', 'fp', 'lockoff', 'retry', 'inchrome'); show('spin');
+    $('msg').textContent = 'Opening your bills…'; hide('unlock', 'setup', 'skip', 'fp', 'lockoff', 'retry', 'inchrome', 'bar'); show('spin');
     var f = $('frame'); if (f) f.remove();
     f = document.createElement('iframe'); f.id = 'frame'; f.title = 'My Bills';
     f.setAttribute('allow', 'clipboard-write'); f.src = APP_LINK;
     document.body.appendChild(f);
     clearTimeout(waitTimer);
-    waitTimer = setTimeout(function () {
-      hide('spin'); f.classList.remove('on');
-      $('msg').textContent = 'Your bills are taking long to open inside the app.';
-      show('retry', 'inchrome');
-    }, 25000);
+    // after 8 seconds show whatever Google sent (even an error page), with a way out at the bottom
+    waitTimer = setTimeout(function () { f.classList.add('on'); hide('spin'); $('bar').classList.remove('hide'); }, 8000);
   }
   addEventListener('message', function (e) {
-    if (e.data && e.data.mybills === 'ready') { clearTimeout(waitTimer); var f = $('frame'); if (f) f.classList.add('on'); hide('spin', 'retry', 'inchrome'); }
+    if (e.data && e.data.mybills === 'ready') { clearTimeout(waitTimer); var f = $('frame'); if (f) f.classList.add('on'); hide('spin', 'retry', 'inchrome'); $('bar').classList.add('hide'); }
   });
   $('retry').onclick = go;
 
