@@ -20,6 +20,10 @@
   .link{background:none;border:none;color:#B7CBC7;font-size:13px;text-decoration:underline;cursor:pointer;padding:8px}
   .fp{width:76px;height:76px;border-radius:38px;background:#174A44;display:flex;align-items:center;justify-content:center;animation:pulse 1.6s ease-in-out infinite}
   .hide{display:none !important}
+  #frame{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#F5F6F4;opacity:0;transition:opacity .35s ease}
+  #frame.on{opacity:1}
+  .spin{width:28px;height:28px;border:3px solid #23564F;border-top-color:#5EEAD4;border-radius:50%;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes pop{0%{opacity:0;transform:scale(.7)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(94,234,212,.45)}50%{box-shadow:0 0 0 14px rgba(94,234,212,0)}}
@@ -31,7 +35,10 @@
   <img src="icon-192.png" alt="">
   <h1>My Bills</h1>
   <div class="fp hide" id="fp"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="1.8" stroke-linecap="round"><path d="M12 11v3a8 8 0 0 1-1.5 4.5"/><path d="M8.5 7.5A5 5 0 0 1 17 11v2a12 12 0 0 1-.8 4.3"/><path d="M7 11a5 5 0 0 1 .2-1.4M7 14a10 10 0 0 1-1 4"/><path d="M4.5 8.5A9 9 0 0 1 20.8 11"/><path d="M12 2a10 10 0 0 1 4 .8M7.5 3.2A10 10 0 0 1 9 2.6"/></svg></div>
+  <div class="spin hide" id="spin"></div>
   <p id="msg">Opening your bills…</p>
+  <button class="btn hide" id="retry">Try again</button>
+  <a class="link hide" id="inchrome" href="#">Open in Chrome instead</a>
   <button class="btn hide" id="unlock">Unlock with fingerprint</button>
   <button class="btn hide" id="setup">Turn on fingerprint lock</button>
   <a class="btn hide" id="open" href="#">Open My Bills</a>
@@ -52,14 +59,33 @@
   var ok = /^https:\/\/script\.google\.com\/.+\/exec/.test(APP_LINK);
   var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone || /source=app/.test(location.search);
   var hasWebAuthn = !!(window.PublicKeyCredential && navigator.credentials);
-  $('open').href = ok ? APP_LINK : '#';
+  $('open').href = ok ? APP_LINK : '#'; $('inchrome').href = ok ? APP_LINK : '#';
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
   function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function unb64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
   function rnd(n) { var u = new Uint8Array(n); crypto.getRandomValues(u); return u; }
-  function go() { $('msg').textContent = 'Opening your bills…'; hide('unlock', 'setup', 'skip', 'fp', 'lockoff'); setTimeout(function () { location.replace(APP_LINK); }, 120); }
+  // Shows your bills full screen inside the app (no browser bar, no Google banner).
+  // If they don't load (for example Chrome blocks Google's sign-in inside apps), offers to open them in Chrome.
+  var waitTimer;
+  function go() {
+    $('msg').textContent = 'Opening your bills…'; hide('unlock', 'setup', 'skip', 'fp', 'lockoff', 'retry', 'inchrome'); show('spin');
+    var f = $('frame'); if (f) f.remove();
+    f = document.createElement('iframe'); f.id = 'frame'; f.title = 'My Bills';
+    f.setAttribute('allow', 'clipboard-write'); f.src = APP_LINK;
+    document.body.appendChild(f);
+    clearTimeout(waitTimer);
+    waitTimer = setTimeout(function () {
+      hide('spin'); f.classList.remove('on');
+      $('msg').textContent = 'Your bills are taking long to open inside the app.';
+      show('retry', 'inchrome');
+    }, 25000);
+  }
+  addEventListener('message', function (e) {
+    if (e.data && e.data.mybills === 'ready') { clearTimeout(waitTimer); var f = $('frame'); if (f) f.classList.add('on'); hide('spin', 'retry', 'inchrome'); }
+  });
+  $('retry').onclick = go;
 
   // Fingerprint lock: uses the phone's own fingerprint (or screen lock PIN) through Chrome. Nothing about your finger leaves the phone.
   function setupLock() {
