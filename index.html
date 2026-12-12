@@ -75,16 +75,19 @@
   var waitTimer;
   function go() {
     $('msg').textContent = 'Opening your bills…'; hide('unlock', 'setup', 'skip', 'fp', 'lockoff', 'retry', 'inchrome', 'bar'); show('spin');
+    // If full screen didn't work in the last day (Chrome kept Google's sign-in out), open the normal way straight away.
+    var failedAt = +(store.get('mb.frameFail') || 0);
+    if (Date.now() - failedAt < 24 * 3600 * 1000) { location.replace(APP_LINK); return; }
     var f = $('frame'); if (f) f.remove();
     f = document.createElement('iframe'); f.id = 'frame'; f.title = 'My Bills';
     f.setAttribute('allow', 'clipboard-write'); f.src = APP_LINK;
     document.body.appendChild(f);
     clearTimeout(waitTimer);
-    // after 8 seconds show whatever Google sent (even an error page), with a way out at the bottom
-    waitTimer = setTimeout(function () { f.classList.add('on'); hide('spin'); $('bar').classList.remove('hide'); }, 8000);
+    // Full screen didn't load in 9 seconds: open the normal way (with Chrome's small bar), which always works.
+    waitTimer = setTimeout(function () { store.set('mb.frameFail', String(Date.now())); location.replace(APP_LINK); }, 9000);
   }
   addEventListener('message', function (e) {
-    if (e.data && e.data.mybills === 'ready') { clearTimeout(waitTimer); var f = $('frame'); if (f) f.classList.add('on'); hide('spin', 'retry', 'inchrome'); $('bar').classList.add('hide'); }
+    if (e.data && e.data.mybills === 'ready') { clearTimeout(waitTimer); store.set('mb.frameFail', null); var f = $('frame'); if (f) f.classList.add('on'); hide('spin', 'retry', 'inchrome'); $('bar').classList.add('hide'); }
   });
   $('retry').onclick = go;
 
