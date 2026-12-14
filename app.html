@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F3D38">
+<title>My Bills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow-x:hidden;background:#F5F6F4;color:#1C2321;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+a{color:#0F766E}
+#app{overflow-x:hidden;width:100%;max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:#F5F6F4;position:relative}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:24px}
+.top{display:flex;align-items:center;gap:8px;padding:16px 16px 10px 16px}
+.top h1{margin:0;flex:1;font:600 22px 'Space Grotesk',sans-serif}
+.icon-btn{width:44px;height:44px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer;flex:none}
+.pill{height:40px;padding:0 16px;border-radius:20px;border:1px solid #D5DAD6;background:#fff;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;text-decoration:none;color:#1C2321}
+.pill.primary{background:#0F766E;border-color:#0F766E;color:#fff;font-weight:600}
+.pill.dark{background:#0F3D38;border-color:#0F3D38;color:#fff;font-weight:600}
+.card-dark{background:#0F3D38;color:#F5F6F4;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.card-dark.fc{background:#1F4A45;border:2px dashed #5EEAD4}
+.card-dark.now{box-shadow:0 0 0 3px #5EEAD4}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat .l{font-size:12px;color:#B7CBC7}
+.stat .v{font:600 20px 'Space Grotesk',sans-serif}
+.stat .v.sm{font-size:16px}
+.mint{color:#5EEAD4}.amber{color:#FDBA74}.red{color:#FCA5A5}
+.bar{height:8px;background:#23564F;border-radius:4px;overflow:hidden}.bar>div{height:100%;background:#5EEAD4;border-radius:4px}
+.foot{display:flex;justify-content:space-between;font-size:12px;color:#B7CBC7;gap:8px}
+.wrap{padding:0 16px}
+.chips{display:flex;gap:8px;padding:12px 16px 6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid #D5DAD6;background:#fff;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.chip.on{background:#1C2321;color:#fff;border-color:#1C2321}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.opt{height:40px;padding:0 14px;border-radius:20px;border:1px solid #D5DAD6;background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.opt.on{border:2px solid #0F766E;background:#E6F2F0;color:#0F3D38;font-weight:600}
+.seg{display:grid;gap:4px;padding:4px;background:#E3E6E3;border-radius:14px}
+.seg button{height:42px;border:none;border-radius:10px;background:transparent;color:#4B5552;font-weight:600;font-size:15px;cursor:pointer}
+.seg button.on{background:#fff;color:#1C2321;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px 6px}
+.sec-h h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#4B5552}
+.sec-h span{font-size:12px;color:#4B5552}
+.list{background:#fff;border-radius:14px;margin:0 16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #EEF0EE;cursor:pointer;min-height:56px}
+.row:last-child{border-bottom:none}
+.row .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.row .t{font-size:15px;font-weight:500}
+.row .s{font-size:12px;color:#4B5552}
+.row .r{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.row .amt{font-size:15px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:5px;flex:none}
+.st-paid{color:#0F766E}.st-due{color:#B45309}.st-overdue{color:#B42318}.st-forecast{color:#5B21B6}
+.tag{align-self:flex-start;font-size:11px;font-weight:600;padding:2px 6px;border-radius:5px;background:#F0F2F0;color:#4B5552}
+.tag.income{background:#E6F2F0;color:#0F3D38}.tag.transfer{background:#EDE9FE;color:#5B21B6}.tag.invested{background:#FFEDD5;color:#9A3412}
+.field{display:flex;flex-direction:column;gap:6px}
+input[type=date].inp{min-width:0;display:block}
+textarea.inp{font-family:inherit;font-size:16px}
+.field{min-width:0}
+.field label,.lbl{font-size:13px;font-weight:500;color:#4B5552}
+.inp{max-width:100%;height:48px;padding:0 14px;border:1px solid #D5DAD6;border-radius:12px;background:#fff;font-size:16px;width:100%;min-width:0}
+.form{padding:8px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.big{height:52px;border-radius:14px;border:none;background:#0F766E;color:#fff;font-weight:600;font-size:16px;width:100%;cursor:pointer}
+.big.ghost{background:#fff;color:#1C2321;border:1px solid #D5DAD6;font-weight:500}
+.big:disabled{opacity:.5}
+.note{font-size:12px;color:#4B5552}
+.warn{margin:12px 16px 0;padding:12px 14px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:14px;font-size:13px;line-height:1.45;display:flex;gap:10px}
+.nav{height:64px;flex:none;background:#fff;border-top:1px solid #E3E6E3;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:#4B5552;text-decoration:none;position:relative}
+.nav a.on{color:#0F766E;font-weight:600}
+.badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#B45309;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.sheet-bg{position:fixed;inset:0;background:rgba(28,35,33,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;padding:10px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.handle{width:40px;height:4px;border-radius:2px;background:#C9CFCB;align-self:center}
+.radio-list{border:1px solid #E3E6E3;border-radius:14px;overflow:hidden}
+.radio{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border:none;border-bottom:1px solid #EEF0EE;background:#fff;width:100%;cursor:pointer;text-align:left}
+.radio:last-child{border-bottom:none}
+.radio.on{background:#E6F2F0}
+.radio i{width:18px;height:18px;border-radius:9px;border:2px solid #9AA29E;flex:none}
+.radio.on i{border:6px solid #0F766E}
+.radio .nm{flex:1;font-size:15px;font-weight:500}.radio .bal{font-size:13px;color:#4B5552}
+.preview{background:#F5F6F4;border-radius:12px;padding:12px 14px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.preview div{display:flex;justify-content:space-between;gap:8px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1C2321;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%}
+.loading{display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;color:#4B5552}
+.spin{width:28px;height:28px;border:3px solid #D5DAD6;border-top-color:#0F766E;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.busy{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#0F766E,#5EEAD4,#0F766E);background-size:200% 100%;animation:bz 1s linear infinite;z-index:40}
+@keyframes bz{to{background-position:-200% 0}}
+.mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.mgrid button{height:36px;border-radius:8px;border:1px solid #E3E6E3;background:#fff;font-size:13px;font-weight:500;cursor:pointer}
+.mgrid button.on{background:#0F766E;color:#fff;border-color:#0F766E}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;background:#fff;border-radius:14px}
+.sw{width:46px;height:28px;border-radius:14px;background:#C9CFCB;position:relative;border:none;cursor:pointer;flex:none}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:11px;background:#fff;transition:left .15s}
+.sw.on{background:#0F766E}.sw.on::after{left:21px}
+.auto{align-self:flex-start;font-size:10px;font-weight:600;line-height:1;padding:2px 5px;border-radius:4px;background:#EDE9FE;color:#5B21B6;white-space:nowrap}
+.quick{position:absolute;right:18px;bottom:82px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;z-index:6}
+.quick button{border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;box-shadow:0 6px 18px rgba(15,61,56,.25)}
+.q-fab{width:60px;height:60px;border-radius:30px;background:#0F766E;transition:transform .15s}
+.q-fab.open{transform:rotate(45deg);background:#0F3D38}
+.q-opt{animation:qin .14s ease-out}
+.q-exp{height:52px;padding:0 22px;border-radius:26px;background:#0F766E;color:#fff;font-size:16px}
+.q-inc{height:44px;padding:0 16px;border-radius:22px;background:#fff;color:#0F766E;font-size:14px;border:1.5px solid #0F766E !important}
+.q-shade{position:absolute;inset:0;background:rgba(28,35,33,.35);z-index:5}
+@keyframes qin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---- motion ---- */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.anim .top{animation:fade .25s ease-out both}
+.anim .scroll .card-dark,.anim .scroll .list,.anim .scroll .sec-h,.anim .scroll .chips,.anim .scroll .warn,.anim .scroll .form>*,.anim .scroll [data-m],.anim .scroll .toggle{animation:rise .38s cubic-bezier(.2,.8,.2,1) both}
+.anim .scroll .wrap>*:nth-child(2),.anim .scroll .form>*:nth-child(2){animation-delay:.04s}
+.anim .scroll .wrap>*:nth-child(3),.anim .scroll .form>*:nth-child(3){animation-delay:.08s}
+.anim .scroll .wrap>*:nth-child(4),.anim .scroll .form>*:nth-child(4){animation-delay:.12s}
+.anim .scroll .wrap>*:nth-child(n+5),.anim .scroll .form>*:nth-child(n+5){animation-delay:.16s}
+.anim .list .row{animation:rise .35s ease-out both}
+.anim .list .row:nth-child(2){animation-delay:.03s}.anim .list .row:nth-child(3){animation-delay:.06s}.anim .list .row:nth-child(4){animation-delay:.09s}
+.anim .list .row:nth-child(5){animation-delay:.12s}.anim .list .row:nth-child(n+6){animation-delay:.15s}
+.anim .q-fab{animation:pop .4s .15s ease-out both}
+.anim .nav a.on svg{animation:pop .35s ease-out}
+.sheet-anim .sheet-bg{animation:fade .2s ease-out both}
+.sheet-anim .sheet{animation:up .3s cubic-bezier(.2,.8,.2,1) both}
+.toast{animation:toastin .22s ease-out both}
+.row,.card-dark,.pill,.chip,.opt,.big,.radio,.q-fab,.tap,.nav a,.icon-btn,.seg button{transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease}
+.row:active,.card-dark[data-act]:active,.tap:active{transform:scale(.985)}
+.pill:active,.chip:active,.opt:active,.big:active,.icon-btn:active,.seg button:active,.q-fab:active{transform:scale(.95)}
+.bar>div{transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.anim .bar>div{animation:grow .7s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{width:0}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+.nbanner{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;box-sizing:border-box;background:#fff;border:1.5px solid #5EEAD4;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:14px;box-shadow:0 8px 24px rgba(15,61,56,.18);z-index:50;cursor:pointer;animation:bdown .35s cubic-bezier(.2,.8,.2,1) both}
+.nbanner.out{animation:bup .3s ease-in both}
+@keyframes bdown{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes bup{to{opacity:0;transform:translate(-50%,-20px)}}
+.empty{padding:28px 24px;text-align:center;color:#4B5552;font-size:14px}
+.fab{text-decoration:none;position:absolute;right:20px;bottom:84px;height:52px;padding:0 20px;border-radius:26px;background:#0F766E;color:#fff;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;border:none;box-shadow:0 6px 18px rgba(15,61,56,.28);cursor:pointer;z-index:5}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading"><div class="spin"></div>Loading your bills…</div></div>
+<script>
+(function () {
+  if (!window.MyBills) { document.addEventListener('DOMContentLoaded', function () { document.getElementById('app').innerHTML = '<div class="loading">Open this page from the My Bills app.</div>'; }); return; }
+  var cbs = {}, n = 0;
+  window.__nativeReply = function (id, ok, payload) {
+    var c = cbs[id]; delete cbs[id]; if (!c) return;
+    if (ok) { var v; try { v = payload == null ? null : JSON.parse(payload); } catch (e) { v = payload; } c.ok(v); } else c.bad(new Error(payload));
+  };
+  function runner() {
+    var ok = function () {}, bad = function () {};
+    var p = new Proxy({}, { get: function (t, name) {
+      if (name === 'withSuccessHandler') return function (f) { ok = f; return p; };
+      if (name === 'withFailureHandler') return function (f) { bad = f; return p; };
+      return function () { var id = 'c' + (++n); cbs[id] = { ok: ok, bad: bad }; MyBills.call(id, String(name), JSON.stringify(Array.prototype.slice.call(arguments))); };
+    } });
+    return p;
+  }
+  window.google = { script: { get run() { return runner(); } } };
+})();
+</script>
+<script>
+/**
+ * My Bills — shared money logic.
+ * Used by the Google script (Code.gs) AND sent to the app in the browser, so both always agree.
+ * Pure functions only: they read a `data` object { Accounts, Bills, Plan, Payments, Entries, FDs, SIPs, Shares, EmailFound, Settings }.
+ */
+function LogicFactory() {
+  var GROUPS = ['Utility', 'Investments', 'Loans & Savings', 'Income'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  // ---------------- dates & months ----------------
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseDate(s) { var p = String(s).slice(0, 10).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function monthOf(dateStr) { return String(dateStr).slice(0, 7); }
+  function addMonths(mk, n) { var y = +mk.slice(0, 4), m = +mk.slice(5, 7) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + pad(m + 1); }
+  function monthName(mk, short) { var n = MONTHS[+mk.slice(5, 7) - 1]; return (short ? n.slice(0, 3) : n) + ' ' + mk.slice(0, 4); }
+  function dayLabel(dateStr) { if (!dateStr) return ''; var d = parseDate(dateStr); return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3); }
+  function dateInMonth(mk, day) { var y = +mk.slice(0, 4), m = +mk.slice(5, 7); var last = new Date(y, m, 0).getDate(); return mk + '-' + pad(Math.min(day || 1, last)); }
+  function todayIso() { return iso(new Date()); }
+
+  // ---------------- money ----------------
+  function inr(n, dec) {
+    if (n === null || n === undefined || n === '' || isNaN(n)) return '—';
+    var neg = n < 0; n = Math.abs(n);
+    var fixed = dec ? n.toFixed(2) : String(Math.round(n));
+    var parts = fixed.split('.'), x = parts[0];
+    var last3 = x.slice(-3), rest = x.slice(0, -3);
+    if (rest) last3 = ',' + last3;
+    rest = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+    return (neg ? '−₹' : '₹') + rest + last3 + (parts[1] ? '.' + parts[1] : '');
+  }
+  function num(v) { var n = parseFloat(String(v === undefined || v === null ? '' : v).replace(/[₹,\s]/g, '')); return isNaN(n) ? 0 : n; }
+  function truthy(v) { return v === true || String(v).toUpperCase() === 'TRUE' || String(v) === '1' || String(v).toLowerCase() === 'yes'; }
+
+  // ---------------- lookups ----------------
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) return list[i]; return null; }
+  function account(data, id) { return byId(data.Accounts, id); }
+  function bill(data, id) { return byId(data.Bills, id); }
+  function setting(data, key, dflt) { for (var i = 0; i < data.Settings.length; i++) if (data.Settings[i].key === key) return data.Settings[i].value; return dflt; }
+
+  // ---------------- credit card cycles ----------------
+  function card(data) { for (var i = 0; i < data.Accounts.length; i++) if (data.Accounts[i].kind === 'card') return data.Accounts[i]; return null; }
+  /** cycle end (statement date) that a purchase on `dateStr` belongs to */
+  function cycleEndFor(dateStr, stDay) {
+    stDay = +stDay || 18; var d = parseDate(dateStr);
+    var mk = monthOf(dateStr); if (d.getDate() > stDay) mk = addMonths(mk, 1);
+    return dateInMonth(mk, stDay);
+  }
+  /** for a bill month (when the 9th falls), the cycle that is due */
+  function cycleForDueMonth(mk, acc) {
+    var st = +(acc && acc.statementDay) || 18, due = +(acc && acc.dueDay) || 9;
+    var end = dateInMonth(addMonths(mk, -1), st);
+    var start = iso(new Date(parseDate(dateInMonth(addMonths(mk, -2), st)).getTime() + 86400000));
+    return { start: start, end: end, due: dateInMonth(mk, due) };
+  }
+  function cycleInfo(data, endIso) {
+    var c = card(data); if (!c) return null;
+    var total = 0, paid = 0, n = 0, rows = [];
+    data.Entries.forEach(function (e) {
+      if (e.account !== c.id || String(e.cycle) !== endIso) return;
+      if (e.type === 'transfer') { paid += num(e.amount); }
+      else { total -= num(e.amount); n++; rows.push(e); }
+    });
+    return { end: endIso, total: Math.round(total * 100) / 100, paid: Math.round(paid * 100) / 100, count: n, rows: rows };
+  }
+
+  // ---------------- plans ----------------
+  function isDueMonth(b, mk) {
+    if (!b.months) return true;
+    var m = +mk.slice(5, 7);
+    return String(b.months).split(',').map(function (x) { return +x; }).indexOf(m) >= 0;
+  }
+  function planFor(data, billId, mk) {
+    var only = null, from = null;
+    data.Plan.forEach(function (p) {
+      if (p.billId !== billId) return;
+      if (p.kind === 'only' && p.month === mk) only = p;
+      if (p.kind === 'from' && p.month <= mk && (!from || p.month >= from.month)) from = p;
+    });
+    return only || from;
+  }
+  function paymentsFor(data, billId, mk) {
+    return data.Payments.filter(function (p) { return p.billId === billId && p.month === mk; });
+  }
+
+  /** One bill in one month: what is expected, what was paid, and its status. Returns null when not due. */
+  function billMonth(data, b, mk, today) {
+    today = today || todayIso();
+    var cur = monthOf(today);
+    var pays = paymentsFor(data, b.id, mk);
+    var paidAmt = pays.reduce(function (s, p) { return s + num(p.amount); }, 0);
+    var plan = planFor(data, b.id, mk);
+    var planned = plan ? num(plan.amount) : 0;
+    var info = null, cardPaid = 0;
+    // skipped for this one month: shown, but counts as nothing
+    if (plan && plan.kind === 'only' && plan.month === mk && plan.source === 'skip' && !pays.length) {
+      if (b.status === 'paused' || (mk < cur)) return null;
+      return { bill: b, month: mk, amount: 0, planned: 0, paid: 0, status: 'skipped', dueDate: dateInMonth(mk, +b.dueDay || 1), source: 'skip', payments: [],
+        paidDate: '', paidFrom: '', paidBy: '', card: null, income: b.group === 'Income', skipped: true };
+    }
+    var source = plan ? (plan.kind === 'only' && plan.source === 'email' ? 'email' : (b.amountType === 'max' ? 'max' : 'fixed')) : 'none';
+    if (b.amountType === 'card') {
+      var acc = account(data, b.toAccount) || card(data);
+      var cyc = cycleForDueMonth(mk, acc);
+      var stats = cycleInfo(data, cyc.end);
+      if (stats && stats.count > 0 && mk >= addMonths(cur, -1)) {
+        planned = stats.total; cardPaid = stats.paid;
+        source = (cyc.end >= today) ? 'card-open' : 'card';
+      } else if (!pays.length) { source = 'estimate'; }
+      info = { cycle: cyc, stats: stats };
+    }
+    var dueDate = (plan && plan.dueDate) ? plan.dueDate : dateInMonth(mk, +b.dueDay || 1);
+    if (info) dueDate = info.cycle.due;
+    var hasPaid = pays.length > 0 || cardPaid > 0;
+    if (!hasPaid) {
+      if (b.status === 'paused') return null;
+      if (!isDueMonth(b, mk) && !(plan && plan.kind === 'only' && plan.month === mk)) return null;
+      if (planned <= 0) return null;
+      if (mk < cur) return null;   // nothing recorded for a past month
+    }
+    var amount, done;
+    if (b.amountType === 'card' && planned > 0 && mk >= addMonths(cur, -1)) {
+      var got = Math.max(paidAmt, cardPaid);
+      amount = planned; paidAmt = got; done = got >= planned - 250;
+    } else {
+      amount = pays.length ? paidAmt : planned; done = pays.length > 0;
+    }
+    var status;
+    if (done) status = 'paid';
+    else if (mk > cur) status = 'forecast';
+    else if (dueDate < today) status = 'overdue';
+    else status = 'due';
+    var last = pays.length ? pays[pays.length - 1] : null;
+    return {
+      bill: b, month: mk, amount: Math.round(amount * 100) / 100, planned: Math.round(planned * 100) / 100, paid: Math.round(paidAmt * 100) / 100,
+      status: status, dueDate: dueDate, source: source, payments: pays, paidDate: last ? last.date : '', paidFrom: last ? last.fromAccount : '', paidBy: last ? last.paidBy : '',
+      card: info, income: b.group === 'Income'
+    };
+  }
+
+  function monthRows(data, mk, today) {
+    var bills = data.Bills.slice().sort(function (a, b) { return (+a.order || 0) - (+b.order || 0); });
+    var rows = [];
+    bills.forEach(function (b) { var r = billMonth(data, b, mk, today); if (r) rows.push(r); });
+    return rows;
+  }
+  function monthSummary(data, mk, today) {
+    today = today || todayIso();
+    var rows = monthRows(data, mk, today);
+    var s = { month: mk, rows: rows, income: 0, bills: 0, invested: 0, spent: 0, left: 0, count: 0, paidCount: 0, forecast: mk > monthOf(today), current: mk === monthOf(today) };
+    rows.forEach(function (r) {
+      if (r.status === 'skipped') { s.skippedCount = (s.skippedCount || 0) + 1; return; }
+      if (r.income) { s.income += r.amount; return; }
+      s.bills += r.amount; s.count++;
+      if (truthy(r.bill.invested)) s.invested += r.amount;
+      if (r.status === 'paid') s.paidCount++;
+    });
+    s.spent = s.bills - s.invested; s.left = s.income - s.bills;
+    ['income', 'bills', 'invested', 'spent', 'left'].forEach(function (k) { s[k] = Math.round(s[k] * 100) / 100; });
+    return s;
+  }
+  function monthRange(data, today) {
+    var first = '9999-99', last = '0000-00';
+    data.Payments.forEach(function (p) { if (p.month < first) first = p.month; if (p.month > last) last = p.month; });
+    data.Plan.forEach(function (p) { if (p.month > last) last = p.month; });
+    var cur = monthOf(today || todayIso()), horizon = addMonths(cur, 12);
+    if (horizon > last) last = horizon;
+    var out = [], m = first;
+    while (m <= last && out.length < 400) { out.push(m); m = addMonths(m, 1); }
+    return out;
+  }
+
+  // ---------------- accounts ----------------
+  function balance(data, accId, uptoDate) {
+    var a = account(data, accId); var b = a ? num(a.opening) : 0;
+    data.Entries.forEach(function (e) { if (e.account === accId && (!uptoDate || e.date <= uptoDate)) b += num(e.amount); });
+    return Math.round(b * 100) / 100;
+  }
+  function accountMonth(data, accId, mk) {
+    var rows = data.Entries.filter(function (e) { return e.account === accId && monthOf(e.date) === mk; })
+      .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1); });
+    var t = { income: 0, spent: 0, invested: 0, transferIn: 0, transferOut: 0, other: 0 };
+    rows.forEach(function (e) {
+      var a = num(e.amount);
+      if (e.type === 'income') t.income += a;
+      else if (e.type === 'expense') t.spent -= a;
+      else if (e.type === 'invested') t.invested -= a;
+      else if (e.type === 'transfer') { if (a > 0) t.transferIn += a; else t.transferOut -= a; }
+      else t.other += a;
+    });
+    var opening = balance(data, accId, addMonths(mk, 0) + '-00');
+    return { rows: rows, totals: t, opening: opening, closing: balance(data, accId, mk + '-31') };
+  }
+  function cardStatus(data, today) {
+    today = today || todayIso();
+    var c = card(data); if (!c) return null;
+    var openEnd = cycleEndFor(today, c.statementDay);
+    var lastEnd = dateInMonth(addMonths(monthOf(openEnd), -1), +c.statementDay || 18);
+    var open = cycleInfo(data, openEnd), last = cycleInfo(data, lastEnd);
+    var dueOpen = dateInMonth(addMonths(monthOf(openEnd), 1), +c.dueDay || 9);
+    var dueLast = dateInMonth(monthOf(openEnd), +c.dueDay || 9);
+    return { card: c, owed: -balance(data, c.id), open: open, openDue: dueOpen, last: last, lastDue: dueLast,
+             openStart: iso(new Date(parseDate(lastEnd).getTime() + 86400000)) };
+  }
+
+  // ---------------- investments ----------------
+  function brokerage(data, side, broker, qty, price) {
+    var g = num(qty) * num(price);
+    var b = broker === 'MO' ? (g > 0 ? num(setting(data, 'brokerage.MO.flat', 25)) : 0) : g * num(setting(data, 'brokerage.SKY.pct', 2.5)) / 100;
+    var gst = b * num(setting(data, 'gst.pct', 18)) / 100;
+    var buy = side !== 'Sell';
+    var stamp = buy ? g * num(setting(data, 'stamp.pct', 0.0115)) / 100 : 0;
+    var txn = buy ? g * num(setting(data, 'txn.pct', 0.00325)) / 100 : 0;
+    var gstStamp = stamp * num(setting(data, 'gst.pct', 18)) / 100;
+    var stt = buy ? g * num(setting(data, 'stt.pct', 0.1)) / 100 : 0;
+    var extra = b + gst + stamp + txn + gstStamp + stt;
+    var total = buy ? g + extra : g - extra;
+    return { gross: g, brokerage: b, gst: gst, stamp: stamp, txn: txn, gstStamp: gstStamp, stt: stt, total: total, perShare: num(qty) ? total / num(qty) : 0 };
+  }
+  function holdings(data) {
+    var map = {};
+    data.Shares.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (t) {
+      var h = map[t.company] || (map[t.company] = { company: t.company, qty: 0, cost: 0, realised: 0, first: t.date });
+      if (t.side === 'Buy') { h.qty += num(t.qty); h.cost += num(t.net); }
+      else { var avg = h.qty ? h.cost / h.qty : 0; h.realised += num(t.net) - avg * num(t.qty); h.cost -= avg * num(t.qty); h.qty -= num(t.qty); }
+    });
+    var all = Object.keys(map).map(function (k) { return map[k]; });
+    var out = all.filter(function (h) { return h.qty > 0; }).sort(function (a, b) { return b.cost - a.cost; });
+    out.realised = Math.round(all.reduce(function (t, h) { return t + h.realised; }, 0) * 100) / 100;
+    return out;
+  }
+
+  return {
+    GROUPS: GROUPS, MONTHS: MONTHS, pad: pad, iso: iso, parseDate: parseDate, monthOf: monthOf, addMonths: addMonths, monthName: monthName,
+    dayLabel: dayLabel, dateInMonth: dateInMonth, todayIso: todayIso, inr: inr, num: num, truthy: truthy, byId: byId, account: account,
+    bill: bill, setting: setting, card: card, cycleEndFor: cycleEndFor, cycleForDueMonth: cycleForDueMonth, cycleInfo: cycleInfo,
+    isDueMonth: isDueMonth, planFor: planFor, paymentsFor: paymentsFor, billMonth: billMonth, monthRows: monthRows,
+    monthSummary: monthSummary, monthRange: monthRange, balance: balance, accountMonth: accountMonth, cardStatus: cardStatus,
+    brokerage: brokerage, holdings: holdings
+  };
+}
+var Logic = LogicFactory();
+
+</script>
+<script>
+/* ================================================================ state & server */
+var L = Logic, D = null, TODAY = L.todayIso(), CUR = L.monthOf(TODAY);
+var S = { bills: { filter: 'All' }, acc: { filter: 'All' }, inv: { tab: 'FD', who: 'All' }, pay: null, sheet: null, entry: {}, calc: { side: 'Buy', broker: 'SKY', qty: '10', price: '' }, busy: 0, feedPlaced: false };
+var ICON = {
+  back: '<path d="M15 6l-6 6 6 6"/>', next: '<path d="M9 6l6 6-6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', plus: '<path d="M12 5v14M5 12h14"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  bills: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>', accounts: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+  invest: '<path d="M4 19l5-6 4 3 7-9"/>', email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  warn: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>', calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/>'
+};
+function ic(name, size, color, sw) { return '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + '</svg>'; }
+function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var inr = L.inr, num = L.num;
+
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  S.busy++; render();
+  return new Promise(function (ok, fail) {
+    google.script.run.withSuccessHandler(function (res) { S.busy--; ok(res); })
+      .withFailureHandler(function (e) { S.busy--; toast('Could not save: ' + (e && e.message || e)); render(); fail(e); })[fn].apply(null, args);
+  });
+}
+function apply(res) {
+  (res && res.changes || []).forEach(function (c) {
+    var list = D[c.tab]; if (!list) return;
+    var key = c.tab === 'Settings' ? 'key' : 'id';
+    var id = c.op === 'delete' ? c.id : c.row[key];
+    var i = list.findIndex(function (x) { return String(x[key]) === String(id); });
+    if (c.op === 'delete') { if (i >= 0) list.splice(i, 1); }
+    else if (i >= 0) list[i] = c.row; else list.push(c.row);
+  });
+  render();
+  return res;
+}
+// tells the installed My Bills app (which shows this page full screen) that the bills have loaded
+function tellApp(what) { try { window.top.postMessage({ mybills: what }, '*'); } catch (e) {} }
+// used by the phone app: open an entry (from a notification) and reload after coming back
+window.openEntry = function (id) {
+  if (!D) { S.pendingOpen = id; return; }
+  if (L.byId(D.Entries, id)) { ACT.entry(id); return; }
+  google.script.run.withSuccessHandler(function (txt) { D = JSON.parse(txt); render(); if (L.byId(D.Entries, id)) ACT.entry(id); }).api_getData();
+};
+window.refreshData = function () {
+  if (!D || S.busy) return;
+  google.script.run.withSuccessHandler(function (txt) { var n = JSON.parse(txt); if (n.meta && n.meta.today) { TODAY = n.meta.today; CUR = L.monthOf(TODAY); } D = n; if (!S.sheet) render(); S.bannerShown = false; newBanner(); }).api_getData();
+};
+function load() {
+  google.script.run.withSuccessHandler(function (txt) {
+    D = JSON.parse(txt); if (D.meta && D.meta.today) { TODAY = D.meta.today; CUR = L.monthOf(TODAY); }
+    route();
+    tellApp('ready');
+    setTimeout(newBanner, 600);
+    if (S.pendingOpen) { var po = S.pendingOpen; S.pendingOpen = null; setTimeout(function () { window.openEntry(po); }, 300); }
+  }).withFailureHandler(function (e) { tellApp('ready'); document.getElementById('app').innerHTML = '<div class="loading">Could not load your sheet.<br>' + esc(e && e.message) + '</div>'; }).api_getData();
+}
+var toastTimer;
+function toast(msg) { var t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.remove(); }, 2600); }
+
+/* ================================================================ routing */
+function go(h) { location.hash = h; }
+window.addEventListener('hashchange', route);
+var R = { path: 'bills', args: [] };
+function route() { var h = (location.hash || '#/home').slice(2).split('/'); R = { path: h[0] || 'home', args: h.slice(1).map(decodeURIComponent) }; S.sheet = null; render(); var sc = document.querySelector('.scroll'); if (R.path === 'bills') { feedToToday(); setTimeout(feedToToday, 60); } else if (sc) sc.scrollTop = 0; }
+function render() {
+  if (!D) return;
+  var keep = document.querySelector('.scroll'), y = keep ? keep.scrollTop : 0, samePath = render.last === location.hash;
+  var v = (VIEWS[R.path] || VIEWS.home).apply(null, R.args);
+  var navOn = { home: 'home', settings: 'home', bills: 'bills', month: 'bills', card: 'bills', bill: 'bills', accounts: 'accounts', account: 'accounts', add: 'accounts', accedit: 'accounts', invest: 'invest', calc: 'invest', invadd: 'invest', email: 'email' }[R.path] || 'home';
+  var newEmails = D.EmailFound.filter(function (f) { return f.status === 'new'; }).length;
+  var nav = '<nav class="nav">' + [['home', 'Home', '#/home'], ['bills', 'Bills', '#/bills'], ['accounts', 'Accounts', '#/accounts'], ['invest', 'Investments', '#/invest'], ['email', 'Email', '#/email']].map(function (n) {
+    return '<a href="' + n[2] + '" class="' + (navOn === n[0] ? 'on' : '') + '">' + ic(n[0], 22) + n[1] + (n[0] === 'email' && newEmails ? '<span class="badge">' + newEmails + '</span>' : '') + (n[0] === 'home' && remarkCount() ? '<span class="badge">' + remarkCount() + '</span>' : '') + '</a>';
+  }).join('') + '</nav>';
+  var app = document.getElementById('app'), newScreen = !samePath, newSheet = !!S.sheet && S.sheet !== render.sheet;
+  app.classList.toggle('anim', newScreen); app.classList.toggle('sheet-anim', newSheet);
+  app.innerHTML = (S.busy ? '<div class="busy"></div>' : '') + v + nav + (S.sheet ? S.sheet() : '');
+  render.sheet = S.sheet;
+  if (newScreen) { clearTimeout(render.t); render.t = setTimeout(function () { app.classList.remove('anim'); }, 700); countUp(); }
+  if (newSheet) { clearTimeout(render.t2); render.t2 = setTimeout(function () { app.classList.remove('sheet-anim'); }, 400); }
+  var sc = document.querySelector('.scroll'); if (sc && samePath) sc.scrollTop = y;
+  render.last = location.hash;
+}
+// numbers marked data-count roll up from 0 when a screen opens
+function countUp() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('[data-count]').forEach(function (el) {
+    var to = +el.getAttribute('data-count'), t0 = performance.now(), dur = 650;
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = inr(Math.round(to * e * 100) / 100, k === 1);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  });
+}
+function remarkCount() { return newEntries().length; }
+function topBar(title, opts) {
+  opts = opts || {};
+  return '<div class="top">' + (opts.back ? '<a class="icon-btn" href="' + opts.back + '" aria-label="Back">' + ic('back', 22) + '</a>' : '') +
+    '<h1>' + title + '</h1>' + (opts.right || '') + '</div>';
+}
+function on(act, fn) { ACT[act] = fn; }
+var ACT = {};
+document.addEventListener('click', function (ev) {
+  var el = ev.target.closest('[data-act]'); if (!el) return;
+  var fn = ACT[el.getAttribute('data-act')]; if (!fn) return;
+  ev.preventDefault(); fn(el.getAttribute('data-arg'), el, ev);
+});
+function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+
+/* ================================================================ helpers */
+function accName(id) { var a = L.account(D, id); return a ? a.name : (id || ''); }
+function statusText(r) {
+  if (r.status === 'skipped') return 'Skipped';
+  if (r.status === 'paid') return r.income ? 'Received' + (r.paidDate ? ' ' + L.dayLabel(r.paidDate) : '') : (r.bill.amountType === 'card' && r.paid ? 'Paid' : 'Paid' + (r.paidDate ? ' ' + L.dayLabel(r.paidDate) : ''));
+  if (r.status === 'forecast') return 'Due ' + L.dayLabel(r.dueDate);
+  if (r.status === 'overdue') return 'Overdue · ' + L.dayLabel(r.dueDate);
+  var days = Math.round((L.parseDate(r.dueDate) - L.parseDate(TODAY)) / 86400000);
+  return days === 0 ? 'Due today' : days <= 7 ? 'Due in ' + days + ' day' + (days > 1 ? 's' : '') : 'Due ' + L.dayLabel(r.dueDate);
+}
+function srcLabel(r) {
+  return { max: 'Max expected', fixed: 'Fixed', 'card-open': 'Card so far', card: 'Card statement', email: 'From email', estimate: 'Estimate' }[r.source] || '';
+}
+function monthCard(s, opts) {
+  opts = opts || {};
+  var fc = s.forecast, cls = 'card-dark' + (fc ? ' fc' : '') + (s.current ? ' now' : '');
+  var pct = s.count ? Math.round(100 * s.paidCount / s.count) : 0;
+  return '<div class="' + cls + '"' + (opts.link ? ' data-act="month" data-arg="' + s.month + '" style="cursor:pointer"' : '') + '>' +
+    '<div class="grid2">' +
+    '<div class="stat"><span class="l">' + (fc ? 'Expected income' : 'Income') + '</span><span class="v mint">' + inr(s.income) + '</span></div>' +
+    '<div class="stat"><span class="l">' + (fc ? 'Bills to pay' : 'Spent on bills') + '</span><span class="v">' + inr(s.spent) + '</span></div>' +
+    '<div class="stat"><span class="l">Invested</span><span class="v">' + inr(s.invested) + '</span></div>' +
+    '<div class="stat"><span class="l">Left for daily use</span><span class="v ' + (s.left < 0 ? 'red' : 'amber') + '">' + inr(s.left) + '</span></div></div>' +
+    '<div class="bar"><div style="width:' + (fc ? 0 : pct) + '%"></div></div>' +
+    '<div class="foot"><span>' + (fc ? s.count + ' bills planned' : (s.paidCount === s.count ? 'All ' + s.count + ' bills paid' : s.paidCount + ' of ' + s.count + ' bills paid')) + '</span><span>Bills total ' + inr(s.bills) + '</span></div></div>';
+}
+
+// date cell for an entry: day, and a small "Auto" under it when the app made it (marking a bill paid, or from a bill email)
+function dateCell(e, w) {
+  var auto = e.source === 'auto' || e.source === 'email' || e.source === 'bank' || (e.source === 'app' && e.billId);
+  var mail = e.source === 'email' || e.source === 'bank' || String(e.note || '').indexOf('mail:') >= 0;
+  return '<span style="width:' + w + 'px;flex:none;display:flex;flex-direction:column;gap:3px"><span class="s">' + L.dayLabel(e.date) + '</span>' +
+    (auto ? '<span class="auto">' + (mail ? 'Auto ✉' : 'Auto') + '</span>' : mail ? '<span class="auto" style="background:#E6F2F0;color:#0F3D38">✉ ✓</span>' : '') + '</span>';
+}
+
+// quick add: one round + button that opens a new entry with Expense selected (Income is one tap away on that page)
+function quickAdd() {
+  return '<div class="quick"><button class="q-fab" data-act="quick" data-arg="expense" aria-label="Add expense or income">' + ic('plus', 28, '#fff', 2.4) + '</button></div>';
+}
+on('quick', function (k) { S.entry = { kind: k || 'expense', back: location.hash || '#/home' }; go('#/add'); setTimeout(function () { var a = document.getElementById('eamt'); if (a) a.focus(); }, 80); });
+/* ================================================================ views */
+var VIEWS = {};
+
+
+// "new" = added automatically from a bank alert and not yet opened and saved by you
+function isNew(e) { return e.source === 'bank' && !/\breviewed\b/.test(String(e.note || '')) && !(e.transferId && num(e.amount) > 0); }
+function typeLabel(e) { return e.type === 'income' ? 'Income' : e.type === 'transfer' ? 'Transfer' : e.type === 'invested' ? 'Invested' : e.type === 'other' ? 'Paid by others' : 'Expense'; }
+function entrySub(e, withAcc) {
+  return (withAcc ? esc(accName(e.account)) + ' · ' : '') + esc(typeLabel(e)) + (isNew(e) ? ' · <span style="color:#B45309;font-weight:600">New</span>' : '');
+}
+function newEntries() { return D.Entries.filter(isNew).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1); }); }
+// ---- Home: HDFC + Kotak balance, and what the app added by itself in the last 3 days
+function isAutoEntry(e) { return e.source === 'auto' || e.source === 'email' || e.source === 'bank' || (e.source === 'app' && e.billId); }
+VIEWS.home = function () {
+  var main = ['hdfc', 'kotak'].map(function (id) { return L.account(D, id); }).filter(Boolean);
+  var total = main.reduce(function (t, a) { return t + L.balance(D, a.id); }, 0);
+  var from = L.iso(new Date(L.parseDate(TODAY).getTime() - 2 * 86400000));
+  var autos = D.Entries.filter(function (e) { return isAutoEntry(e) && e.date >= from && e.date <= TODAY; })
+    .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.id < b.id ? 1 : -1); });
+  var nNew = remarkCount();
+  var html = topBar('Home', { right: '<span class="note" style="margin-right:4px">' + L.dayLabel(TODAY) + '</span><button class="icon-btn" data-act="bell" aria-label="Notifications" style="position:relative">' + ic('bell', 22) + (nNew ? '<span class="badge" style="top:4px;left:24px">' + nNew + '</span>' : '') + '</button><a class="icon-btn" href="#/settings" aria-label="Settings">' + ic('settings', 22) + '</a>' });
+  html += '<div class="scroll"><div class="wrap" style="display:flex;flex-direction:column;gap:14px">';
+  html += '<div class="card-dark now">' +
+    '<div class="stat"><span class="l">HDFC + Kotak balance</span><span class="v mint" style="font-size:34px" data-count="' + total + '">' + inr(total, true) + '</span></div>' +
+    '<div class="grid2">' + main.map(function (a) {
+      var b = L.balance(D, a.id);
+      return '<a class="stat tap" href="#/account/' + a.id + '/' + CUR + '" style="text-decoration:none;color:inherit;background:#174A44;border-radius:12px;padding:10px 12px"><span class="l">' + esc(a.name) + '</span><span class="v sm" data-count="' + b + '">' + inr(b, true) + '</span></a>';
+    }).join('') + '</div></div>';
+  html += '<div><div class="sec-h" style="padding:4px 4px 6px"><h2>Auto entries · last 3 days</h2><span>' + autos.length + '</span></div><div class="list" style="margin:0">' +
+    (autos.length ? autos.map(function (e) {
+      var amt = num(e.amount), cls = e.type === 'income' ? 'income' : e.type === 'transfer' || e.type === 'other' ? 'transfer' : e.type === 'invested' ? 'invested' : '';
+      return '<div class="row" data-act="entry" data-arg="' + e.id + '">' + dateCell(e, 48) + '<div class="main"><span class="t" style="font-size:14px">' + esc(e.text) + '</span><span class="s">' + entrySub(e, true) + '</span></div><span class="amt" style="color:' + (amt > 0 ? '#0F766E' : cls === 'transfer' ? '#5B21B6' : '#1C2321') + '">' + (amt > 0 ? '+' : '') + inr(amt) + '</span></div>';
+    }).join('') : '<div class="empty">Nothing added automatically since ' + L.dayLabel(from) + '.<br>Bills you mark paid and bank alert emails show up here.</div>') +
+    '</div></div>';
+  html += '<div style="height:76px"></div></div></div>' + quickAdd();
+  return html;
+};
+
+// ---- in-app notifications: entries the app added by itself that you haven't checked yet
+function bellSheet() {
+  var list = newEntries();
+  return '<div class="sheet-bg" data-act="closesheet"><div class="sheet" data-act="noop"><div class="handle"></div><div style="display:flex;justify-content:space-between;align-items:center"><h1 style="margin:0;font:600 20px Space Grotesk,sans-serif">Added automatically</h1><button class="icon-btn" data-act="closesheet" aria-label="Close">' + ic('close') + '</button></div>' +
+    (list.length ? '<span class="note">Tap an entry to check it and write your remark. It leaves this list once you save it.</span><div class="list" style="margin:0">' + list.map(function (e) {
+      var amt = num(e.amount);
+      return '<div class="row" data-act="entry" data-arg="' + e.id + '">' + dateCell(e, 48) + '<div class="main"><span class="t" style="font-size:14px">' + esc(e.text) + '</span><span class="s">' + esc(accName(e.account)) + ' · ' + esc(typeLabel(e)) + '</span></div><span class="amt" style="color:' + (amt > 0 ? '#0F766E' : '#1C2321') + '">' + (amt > 0 ? '+' : '') + inr(amt) + '</span></div>';
+    }).join('') + '</div><button class="big ghost" data-act="seenall">Mark all as seen</button>' : '<div class="empty">You’re all caught up. New entries from bank alerts show up here.</div>') + '</div></div>';
+}
+on('bell', function () { S.sheet = bellSheet; render(); });
+on('seenall', function () { var ids = newEntries().map(function (e) { return e.id; }); S.sheet = null; call('api_markSeen', ids).then(apply).then(function () { toast('All marked as seen'); }); });
+// a banner when you open the app and there are new ones
+function newBanner() {
+  var n = remarkCount(); if (!n || S.bannerShown) return; S.bannerShown = true;
+  var b = document.createElement('div'); b.className = 'nbanner'; b.setAttribute('role', 'status');
+  b.innerHTML = ic('bell', 20, '#0F3D38') + '<span style="flex:1"><b>' + n + ' new entr' + (n > 1 ? 'ies' : 'y') + '</b> added from bank alerts</span><button class="pill" style="height:34px">Check</button>';
+  b.onclick = function () { b.remove(); S.sheet = bellSheet; render(); };
+  document.body.appendChild(b); setTimeout(function () { if (b.parentNode) { b.classList.add('out'); setTimeout(function () { b.remove(); }, 400); } }, 7000);
+}
+// ---- Bills: month feed
+VIEWS.bills = function () {
+  var months = L.monthRange(D, TODAY).filter(function (m) { return m >= L.addMonths(CUR, -24); });
+  var newEmails = D.EmailFound.filter(function (f) { return f.status === 'new'; }).length;
+  var html = topBar('Bills', { right: '<button class="pill" data-act="today">Today</button><a class="pill primary" href="#/bill/new">' + ic('plus', 16) + 'Add bill</a>' });
+  html += '<div class="scroll" id="feed"><div class="wrap" style="display:flex;flex-direction:column;gap:18px;padding-top:6px">';
+  html += '<span class="note" style="text-align:center">Scroll up for earlier months</span>';
+  months.forEach(function (m) {
+    var s = L.monthSummary(D, m, TODAY);
+    var chip = s.current ? '<span class="tag" style="background:#0F3D38;color:#fff">THIS MONTH</span>' : s.forecast ? '<span class="tag transfer">FORECAST</span>' : '<span class="tag income">DONE</span>';
+    html += '<div data-m="' + m + '" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px"><span style="font:600 17px Space Grotesk,sans-serif">' + L.monthName(m) + '</span>' + chip + '</div>' + monthCard(s, { link: true }) + '</div>';
+    if (s.current && newEmails) html += '<a class="warn" style="margin:0;text-decoration:none;color:inherit" href="#/email">' + ic('email', 18, '#9A3412') + '<span><b>' + newEmails + ' bill' + (newEmails > 1 ? 's' : '') + ' found in your email</b><br><span class="note">Amounts and due dates ready to confirm</span></span></a>';
+  });
+  html += '<div style="height:76px"></div></div></div>' + quickAdd();
+  return html;
+};
+function feedToToday(smooth) { var f = document.getElementById('feed'), c = f && f.querySelector('[data-m="' + CUR + '"]'); if (c) f.scrollTo({ top: c.offsetTop - f.offsetTop - 8, behavior: smooth ? 'smooth' : 'auto' }); }
+on('today', function () { feedToToday(true); });
+on('month', function (m) { go('#/month/' + m); });
+
+// ---- One month
+VIEWS.month = function (m) {
+  m = m || CUR;
+  var s = L.monthSummary(D, m, TODAY);
+  var title = '<a href="#/bills" style="display:flex;align-items:center;gap:4px;text-decoration:none;color:inherit;justify-content:center">' + L.monthName(m) + ic('down', 18) + '</a>';
+  var html = '<div class="top"><a class="icon-btn" href="#/month/' + L.addMonths(m, -1) + '" aria-label="Previous month">' + ic('back') + '</a><h1 style="text-align:center">' + title + (s.forecast ? '<div style="text-align:center"><span class="tag transfer" style="display:inline-block">FORECAST</span></div>' : '') + '</h1><a class="icon-btn" href="#/month/' + L.addMonths(m, 1) + '" aria-label="Next month">' + ic('next') + '</a></div>';
+  html += '<div class="scroll"><div class="wrap">' + monthCard(s) + '</div>';
+  if (s.left < 0 && s.forecast) html += '<div class="warn">' + ic('warn', 18, '#9A3412') + '<span><b>Short by ' + inr(-s.left) + ' in ' + L.MONTHS[+m.slice(5, 7) - 1] + '.</b> <span class="note">Bills planned are more than expected income.</span></span></div>';
+  var groups = ['All'].concat(L.GROUPS);
+  html += '<div class="chips">' + groups.map(function (g) { return '<button class="chip ' + (S.bills.filter === g ? 'on' : '') + '" data-act="bfilter" data-arg="' + g + '">' + g + '</button>'; }).join('') + '</div>';
+  L.GROUPS.forEach(function (g) {
+    if (S.bills.filter !== 'All' && S.bills.filter !== g) return;
+    var rows = s.rows.filter(function (r) { return r.bill.group === g; });
+    if (!rows.length) return;
+    var total = rows.reduce(function (t, r) { return t + r.amount; }, 0);
+    html += '<div class="sec-h"><h2>' + g + '</h2><span>' + inr(total) + '</span></div><div class="list">';
+    rows.forEach(function (r) {
+      var col = { paid: '#0F766E', due: '#B45309', overdue: '#B42318', forecast: '#5B21B6', skipped: '#9AA29E' }[r.status];
+      var meta = [];
+      if (r.bill.amountType === 'card' && r.card) meta.push('Cycle ' + L.dayLabel(L.iso(new Date(L.parseDate(r.card.cycle.end).getTime() - 29 * 86400000))) + ' – ' + L.dayLabel(r.card.cycle.end));
+      else meta.push(r.income ? 'Into ' + accName(r.bill.account) : (r.bill.toAccount ? accName(r.paidFrom || r.bill.account) + ' → ' + accName(r.bill.toAccount) : accName(r.paidFrom || r.bill.account)));
+      if (r.status === 'skipped') meta = ['Not counted this month'];
+      else if (r.status !== 'paid' && srcLabel(r)) meta.push(srcLabel(r));
+      if (r.paidBy) meta.push('paid by ' + r.paidBy);
+      html += '<div class="row" data-act="' + (r.bill.amountType === 'card' && r.status !== 'skipped' ? 'opencard' : 'pay') + '" data-arg="' + r.bill.id + '|' + m + '"' + (r.status === 'skipped' ? ' style="opacity:.7"' : '') + '>' +
+        '<span class="dot" style="' + (r.status === 'paid' ? 'background:' + col : 'border:2px solid ' + col) + '"></span>' +
+        '<div class="main"><span class="t">' + esc(r.bill.name) + '</span><span class="s">' + esc(meta.join(' · ')) + '</span></div>' +
+        '<div class="r"><span class="amt">' + (r.status === 'skipped' ? '—' : inr(r.amount)) + '</span><span class="s st-' + r.status + '" style="font-weight:500' + (r.status === 'skipped' ? ';color:#4B5552' : '') + '">' + statusText(r) + '</span></div></div>';
+    });
+    html += '</div>';
+  });
+  var paused = D.Bills.filter(function (b) { return b.status === 'paused'; });
+  if (paused.length && S.bills.filter === 'All') {
+    html += '<div class="sec-h"><h2>Paused</h2><span>not counted</span></div><div class="list">' + paused.map(function (b) {
+      return '<a class="row" href="#/bill/' + b.id + '" style="text-decoration:none;color:inherit">' + ic('pause', 18, '#9AA29E') + '<div class="main"><span class="t" style="color:#4B5552">' + esc(b.name) + '</span><span class="s">Tap to turn back on</span></div>' + ic('next', 16, '#9AA29E') + '</a>';
+    }).join('') + '</div>';
+  }
+  html += '</div>';
+  return html;
+};
+on('bfilter', function (g) { S.bills.filter = g; render(); });
+on('opencard', function () { go('#/card'); });
+
+// ---- Mark paid sheet
+on('pay', function (arg) {
+  var p = arg.split('|'), b = L.bill(D, p[0]), m = p[1];
+  var r = L.billMonth(D, b, m, TODAY) || { amount: 0, payments: [], dueDate: L.dateInMonth(m, b.dueDay) };
+  var amt = r.status === 'paid' ? 0 : r.amount;
+  S.pay = { billId: b.id, month: m, amount: amt ? String(amt) : '', date: m === CUR ? TODAY : (r.dueDate || L.dateInMonth(m, b.dueDay)), from: b.account, other: false, who: '' };
+  S.sheet = paySheet; render();
+});
+function paySheet() {
+  var P = S.pay, b = L.bill(D, P.billId), r = L.billMonth(D, b, P.month, TODAY), income = b.group === 'Income';
+  if (r && r.status === 'skipped') {
+    return '<div class="sheet-bg" data-act="closesheet"><div class="sheet" data-act="noop"><div class="handle"></div><div style="display:flex;justify-content:space-between;gap:12px"><div><h1 style="margin:0;font:600 22px Space Grotesk,sans-serif">' + esc(b.name) + '</h1><div class="note" style="font-size:13px">' + L.monthName(P.month) + ' · skipped</div></div><button class="icon-btn" data-act="closesheet" aria-label="Close">' + ic('close') + '</button></div>' +
+      '<div class="preview">Skipped for ' + L.monthName(P.month) + '. It counts as ₹0 this month; other months are not changed.</div>' +
+      '<button class="big" data-act="unskip">Don’t skip — bring it back for ' + L.MONTHS[+P.month.slice(5, 7) - 1] + '</button></div></div>';
+  }
+  var html = '<div class="sheet-bg" data-act="closesheet"><div class="sheet" data-act="noop">' +
+    '<div class="handle"></div><div style="display:flex;justify-content:space-between;gap:12px"><div><h1 style="margin:0;font:600 22px Space Grotesk,sans-serif">' + esc(b.name) + '</h1><div class="note" style="font-size:13px">' +
+    L.monthName(P.month) + (r ? ' · ' + inr(r.amount) + ' · ' + (income ? 'expected ' : 'due ') + L.dayLabel(r.dueDate) : '') + '</div></div><button class="icon-btn" data-act="closesheet" aria-label="Close">' + ic('close') + '</button></div>';
+  if (r && r.payments.length) {
+    html += '<div class="preview"><b style="font-size:12px;letter-spacing:.04em;color:#4B5552">ALREADY ' + (income ? 'RECEIVED' : 'PAID') + '</b>' + r.payments.map(function (p) {
+      return '<div><span>' + (p.date ? L.dayLabel(p.date) + ' · ' : '') + (p.paidBy ? 'by ' + esc(p.paidBy) : esc(accName(p.fromAccount))) + '</span><span><b>' + inr(num(p.amount)) + '</b> ' + (p.source === 'app' ? '<a href="#" data-act="unpay" data-arg="' + p.id + '">Undo</a>' : '') + '</span></div>';
+    }).join('') + '</div>';
+  }
+  html += '<div class="grid2"><div class="field"><label for="pamt">' + (income ? 'Amount received' : 'Amount paid') + '</label><input class="inp" id="pamt" inputmode="decimal" value="' + esc(P.amount) + '" style="font-weight:600;border:2px solid #0F766E"></div>' +
+    '<div class="field"><label for="pdate">' + (income ? 'Received on' : 'Paid on') + '</label><input class="inp" type="date" id="pdate" value="' + P.date + '"></div></div>';
+  var accs = D.Accounts.filter(function (a) { return !L.truthy(a.closed) && a.kind !== 'loan' && a.id !== b.toAccount; });
+  html += '<div class="field"><span class="lbl">' + (income ? 'Received in which account?' : 'Paid from which account?') + '</span><div class="radio-list">' +
+    accs.map(function (a) { var on = !P.other && P.from === a.id; return '<button class="radio ' + (on ? 'on' : '') + '" data-act="payfrom" data-arg="' + a.id + '"><i></i><span class="nm">' + esc(a.name) + '</span><span class="bal">' + inr(L.balance(D, a.id)) + '</span></button>'; }).join('') +
+    (income ? '' : '<button class="radio ' + (P.other ? 'on' : '') + '" data-act="payfrom" data-arg="__other"><i></i><span class="nm">Someone else paid</span></button>') + '</div></div>';
+  if (P.other) html += '<div class="field"><label for="pwho">Who paid?</label><input class="inp" id="pwho" value="' + esc(P.who) + '" placeholder="e.g. Jaydeep"></div>';
+  var amt = num(P.amount);
+  html += '<div class="preview"><b style="font-size:12px;letter-spacing:.04em;color:#4B5552">THIS WILL RECORD</b>';
+  if (income) html += '<div><span>' + esc(accName(P.from)) + ' (in)</span><b>+' + inr(amt) + '</b></div>';
+  else if (P.other) html += '<div><span>Paid by ' + esc(P.who || 'someone else') + ' — not from your accounts</span><b>' + inr(amt) + '</b></div>';
+  else html += '<div><span>' + esc(accName(P.from)) + ' (out)</span><b>−' + inr(amt) + '</b></div>';
+  if (b.toAccount && !income) {
+    var ta = L.account(D, b.toAccount), tb = L.balance(D, b.toAccount);
+    html += '<div><span>' + esc(ta.name) + (ta.kind === 'loan' || ta.kind === 'card' ? ' owed' : '') + '</span><b>' + (ta.kind === 'loan' || ta.kind === 'card' ? inr(-tb) + ' → ' + inr(-tb - amt) : inr(tb) + ' → ' + inr(tb + amt)) + '</b></div>';
+  }
+  html += '</div>';
+  var hist = D.Payments.filter(function (p) { return p.billId === b.id && p.month < P.month; }).sort(function (a, c) { return a.month < c.month ? 1 : -1; }).slice(0, 3);
+  if (hist.length) html += '<div style="display:flex;flex-direction:column;gap:4px;font-size:13px"><span class="lbl" style="font-size:12px;letter-spacing:.04em">EARLIER</span>' + hist.map(function (p) { return '<div style="display:flex;justify-content:space-between"><span>' + L.monthName(p.month) + '</span><span>' + inr(num(p.amount)) + (p.paidBy ? ' · ' + esc(p.paidBy) : '') + '</span></div>'; }).join('') + '</div>';
+  var mon = L.MONTHS[+P.month.slice(5, 7) - 1];
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" data-act="chgopen">Change amount</button>' +
+    (r && r.status !== 'paid' && P.month >= CUR ? '<button class="pill" data-act="skip">Skip ' + mon + '</button>' : '') +
+    '<a class="pill" href="#/bill/' + b.id + '/' + P.month + '">Edit bill</a></div>' +
+    '<button class="big" data-act="dopay">' + (income ? 'Mark received' : 'Mark paid') + '</button></div></div>';
+  return html;
+}
+function readPay() { if (!S.pay) return; S.pay.amount = val('pamt') || S.pay.amount; S.pay.date = val('pdate') || S.pay.date; if (document.getElementById('pwho')) S.pay.who = val('pwho'); }
+on('skip', function () {
+  var P = S.pay, b = L.bill(D, P.billId); S.sheet = null;
+  call('api_skipBill', P.billId, P.month, true).then(apply).then(function () { toast(b.name + ' skipped for ' + L.monthName(P.month)); });
+});
+on('unskip', function () {
+  var P = S.pay, b = L.bill(D, P.billId); S.sheet = null;
+  call('api_skipBill', P.billId, P.month, false).then(apply).then(function () { toast(b.name + ' is back for ' + L.monthName(P.month)); });
+});
+on('chgopen', function () {
+  readPay(); var P = S.pay, b = L.bill(D, P.billId), r = L.billMonth(D, b, P.month, TODAY) || {};
+  var plan = L.planFor(D, b.id, P.month);
+  S.chg = { billId: b.id, month: P.month, amount: String(plan ? num(plan.amount) : (r.planned || r.amount || '')), day: String(+(String(r.dueDate || '').slice(8, 10)) || b.dueDay || 1) };
+  S.sheet = changeSheet; render();
+});
+function changeSheet() {
+  var C = S.chg, b = L.bill(D, C.billId), mon = L.MONTHS[+C.month.slice(5, 7) - 1];
+  return '<div class="sheet-bg" data-act="closesheet"><div class="sheet" data-act="noop"><div class="handle"></div><div style="display:flex;justify-content:space-between;gap:12px"><div><h1 style="margin:0;font:600 22px Space Grotesk,sans-serif">Change ' + esc(b.name) + '</h1><div class="note" style="font-size:13px">' + L.monthName(C.month) + '</div></div><button class="icon-btn" data-act="closesheet" aria-label="Close">' + ic('close') + '</button></div>' +
+    '<div class="grid2"><div class="field"><label for="camt">Amount (₹)</label><input class="inp" id="camt" inputmode="decimal" value="' + esc(C.amount) + '" style="font-weight:600;border:2px solid #0F766E"></div>' +
+    '<div class="field"><label for="cday">Due day</label><input class="inp" id="cday" inputmode="numeric" value="' + esc(C.day) + '"></div></div>' +
+    '<span class="lbl">Apply this change to…</span>' +
+    '<button class="big ghost" data-act="chgsave" data-arg="only" style="text-align:left;padding:0 16px;height:auto;min-height:56px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px"><b>Only ' + L.monthName(C.month) + '</b><span class="note">Other months stay as they are</span></button>' +
+    '<button class="big" data-act="chgsave" data-arg="from" style="text-align:left;padding:0 16px;height:auto;min-height:56px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px"><b>' + mon + ' and every month after</b><span style="font-size:12px;opacity:.85">Updates the forecast for all coming months</span></button></div></div>';
+}
+on('chgsave', function (scope) {
+  var C = S.chg; C.amount = val('camt'); C.day = val('cday');
+  if (!(num(C.amount) >= 0) || C.amount === '') { toast('Enter the amount'); return; }
+  var day = Math.min(31, Math.max(1, +C.day || 1)), b = L.bill(D, C.billId);
+  S.sheet = null;
+  call('api_changeBillMonth', C.billId, C.month, { amount: num(C.amount), dueDay: day }, scope).then(apply).then(function () {
+    toast(b.name + ' changed ' + (scope === 'only' ? 'for ' + L.monthName(C.month) + ' only' : 'from ' + L.monthName(C.month) + ' onward'));
+    if (S.afterChg) { var go2 = S.afterChg; S.afterChg = null; go(go2); }
+  });
+});
+on('payfrom', function (a) { readPay(); if (a === '__other') S.pay.other = true; else { S.pay.other = false; S.pay.from = a; } render(); });
+on('closesheet', function (a, el, ev) { if (ev.target !== el && el.classList.contains('sheet-bg')) return; S.sheet = null; render(); });
+on('noop', function () {});
+on('dopay', function () {
+  readPay(); var P = S.pay;
+  if (!(num(P.amount) > 0)) { toast('Enter the amount'); return; }
+  if (P.other && !P.who) { toast('Who paid?'); return; }
+  var b = L.bill(D, P.billId), cyc = '';
+  if (b.amountType === 'card') cyc = L.cycleForDueMonth(P.month, L.account(D, b.toAccount)).end;
+  S.sheet = null;
+  call('api_markPaid', { billId: P.billId, month: P.month, amount: num(P.amount), date: P.date, fromAccount: P.other ? '' : P.from, paidBy: P.other ? P.who : '', cycle: cyc }).then(apply).then(function () { toast(b.name + (b.group === 'Income' ? ' marked received' : ' marked paid')); });
+});
+on('unpay', function (id) { S.sheet = null; call('api_unpay', id).then(apply).then(function () { toast('Payment removed'); }); });
+
+// ---- Credit card
+VIEWS.card = function () {
+  var cs = L.cardStatus(D, TODAY); if (!cs) return topBar('Credit card', { back: '#/bills' }) + '<div class="scroll empty">No credit card account.</div>';
+  var adv = cs.open.paid, dueOpen = Math.max(cs.open.total - adv, 0);
+  var html = topBar(esc(cs.card.name), { back: '#/month/' + CUR, right: '<a class="icon-btn" href="#/accedit/' + cs.card.id + '" aria-label="Edit card">' + ic('edit', 20) + '</a>' });
+  html += '<div class="scroll"><div class="wrap"><div class="card-dark"><div class="stat"><span class="l">Owed on the card now</span><span class="v" style="font-size:30px">' + inr(cs.owed, true) + '</span></div>' +
+    '<div class="grid3"><div class="stat"><span class="l">This cycle</span><span class="v sm">' + inr(cs.open.total) + '</span></div><div class="stat"><span class="l">Paid ahead</span><span class="v sm">' + inr(adv) + '</span></div><div class="stat"><span class="l">Due ' + L.dayLabel(cs.openDue) + '</span><span class="v sm amber">' + inr(dueOpen) + '</span></div></div>' +
+    '<span class="note" style="color:#B7CBC7">Cycle ' + L.dayLabel(cs.openStart) + ' – ' + L.dayLabel(cs.open.end) + '. Purchases until then add to the ' + L.dayLabel(cs.openDue) + ' bill.</span></div>' +
+    '<div style="display:flex;gap:10px;margin-top:12px"><button class="big" data-act="cardadvance">Pay in advance</button><a class="big ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="#/add/' + cs.card.id + '">Add purchase</a></div></div>';
+  var lastLeft = cs.last.total - cs.last.paid;
+  html += '<div class="sec-h"><h2>Last statement</h2></div><div class="list"><div class="row" data-act="pay" data-arg="cc|' + L.monthOf(cs.lastDue) + '"><div class="main"><span class="t">' + L.dayLabel(L.iso(new Date(L.parseDate(cs.last.end).getTime() - 29 * 86400000))) + ' – ' + L.dayLabel(cs.last.end) + ' · due ' + L.dayLabel(cs.lastDue) + '</span><span class="s">' + inr(cs.last.paid) + ' paid</span></div><div class="r"><span class="amt">' + inr(cs.last.total, true) + '</span><span class="s ' + (lastLeft <= 250 ? 'st-paid' : 'st-due') + '" style="font-weight:500">' + (lastLeft <= 250 ? 'Paid in full' : inr(lastLeft) + ' left') + '</span></div></div></div>';
+  html += '<div class="sec-h"><h2>This cycle · ' + cs.open.count + ' entries</h2></div><div class="list">' + (cs.open.rows.length ? cs.open.rows.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (e) {
+    var a = -num(e.amount); return '<div class="row" data-act="entry" data-arg="' + e.id + '">' + dateCell(e, 48) + '<div class="main"><span class="t" style="font-size:14px">' + esc(e.text) + '</span><span class="s">' + entrySub(e, false) + '</span></div><span class="amt" style="' + (a < 0 ? 'color:#0F766E' : '') + '">' + inr(a, true) + '</span></div>';
+  }).join('') : '<div class="empty">No purchases yet this cycle</div>') + '</div></div>';
+  return html;
+};
+on('cardadvance', function () { var c = L.card(D); S.entry = { kind: 'transfer', account: 'hdfc', toAccount: c.id, advance: true }; go('#/add/hdfc'); });
+
+// ---- Edit / add bill
+VIEWS.bill = function (id, month) {
+  month = month || (id === 'new' ? CUR : L.addMonths(CUR, 1));
+  var isNew = id === 'new', b = isNew ? { id: '', name: '', group: 'Utility', amountType: 'fixed', months: '', dueDay: 1, account: 'hdfc', toAccount: '', status: 'active', invested: false, emailSender: '', note: '' } : L.bill(D, id);
+  if (!S.billEdit || S.billEdit.id !== (b.id || 'new') || S.billEdit.from !== month) {
+    var plan = isNew ? null : L.planFor(D, b.id, month);
+    S.billEdit = { id: b.id || 'new', b: JSON.parse(JSON.stringify(b)), amount: plan ? String(num(plan.amount)) : '', from: month, only: false, origAmount: plan ? String(num(plan.amount)) : '', origDay: b.dueDay };
+  }
+  var E = S.billEdit, x = E.b, months = String(x.months || '').split(',').filter(String).map(Number);
+  var rep = !x.months ? 'Every month' : months.length === 6 ? 'Every 2 months' : months.length === 4 ? 'Every 3 months' : months.length === 1 ? 'Once a year' : 'Custom';
+  var opts = []; for (var k = 0; k <= 12; k++) opts.push(L.addMonths(CUR, k));
+  var accs = D.Accounts.filter(function (a) { return !L.truthy(a.closed); });
+  var html = topBar(isNew ? 'New bill' : 'Edit bill', { back: '#/month/' + (isNew ? CUR : E.from) });
+  html += '<div class="scroll"><div class="form">' +
+    '<div class="field"><label for="bname">Bill name</label><input class="inp" id="bname" value="' + esc(x.name) + '" placeholder="e.g. Electricity bill"></div>' +
+    '<div class="field"><span class="lbl">Status</span><div class="seg" style="grid-template-columns:1fr 1fr"><button class="' + (x.status !== 'paused' ? 'on' : '') + '" data-act="bset" data-arg="status|active">Active</button><button class="' + (x.status === 'paused' ? 'on' : '') + '" data-act="bset" data-arg="status|paused">Paused</button></div><span class="note">' + (x.status === 'paused' ? 'Hidden from now on and not counted. Past payments stay. Turn it back on any time.' : 'Shows in each month it is due and counts in your totals.') + '</span></div>' +
+    '<div class="field"><span class="lbl">Group</span><div class="choice">' + L.GROUPS.map(function (g) { return '<button class="opt ' + (x.group === g ? 'on' : '') + '" data-act="bset" data-arg="group|' + g + '">' + g + '</button>'; }).join('') + '</div></div>' +
+    '<div class="field"><span class="lbl">Amount type</span><div class="radio-list">' + [['fixed', 'Fixed', 'Same amount each time (EMI, SIP, maintenance)'], ['max', 'Max expected', 'Varies; plan with the maximum (light, gas)'], ['card', 'From card statement', 'Adds up a card’s purchases each cycle']].map(function (o) {
+      return '<button class="radio ' + (x.amountType === o[0] ? 'on' : '') + '" data-act="bset" data-arg="amountType|' + o[0] + '" style="min-height:58px"><i></i><span style="display:flex;flex-direction:column;gap:2px"><span class="nm">' + o[1] + '</span><span class="note">' + o[2] + '</span></span></button>';
+    }).join('') + '</div></div>' +
+    '<div class="grid2"><div class="field"><label for="bamt">Amount in ' + L.monthName(E.from) + '</label><input class="inp" id="bamt" inputmode="decimal" value="' + esc(E.amount) + '" placeholder="₹"></div>' +
+    '<div class="field"><label for="bdue">Due day</label><input class="inp" id="bdue" inputmode="numeric" value="' + esc(x.dueDay) + '"></div></div>' +
+    (isNew ? '' : '<span class="note" style="margin-top:-8px">If you change the amount or due day, you’ll be asked: only ' + L.monthName(E.from) + ', or every month after.</span>') +
+    '<div class="field"><span class="lbl">Repeats</span><div class="choice">' + ['Every month', 'Every 2 months', 'Every 3 months', 'Once a year'].map(function (o) { return '<button class="opt ' + (rep === o ? 'on' : '') + '" data-act="brep" data-arg="' + o + '">' + o + '</button>'; }).join('') + '</div>' +
+    (x.months ? '<div class="mgrid">' + L.MONTHS.map(function (n, i) { return '<button class="' + (months.indexOf(i + 1) >= 0 ? 'on' : '') + '" data-act="bmon" data-arg="' + (i + 1) + '">' + n.slice(0, 3) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+    '<div class="field"><label for="bacc">' + (x.group === 'Income' ? 'Comes into' : 'Usually paid from') + '</label><select class="inp" id="bacc">' + accs.map(function (a) { return '<option value="' + a.id + '"' + (a.id === x.account ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></div>' +
+    (x.group === 'Income' ? '' : '<div class="field"><label for="bto">Money goes to one of your accounts?</label><select class="inp" id="bto"><option value="">No — it is spent</option>' + accs.map(function (a) { return '<option value="' + a.id + '"' + (a.id === x.toAccount ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select><span class="note">e.g. Home loan → GBCB, Car loan → Car Loan. Counted as a transfer, not spending, in your accounts.</span></div>') +
+    '<div class="toggle"><div><div style="font-weight:500">Counts as invested</div><div class="note">SIPs, RD — shown under Invested</div></div><button class="sw ' + (L.truthy(x.invested) ? 'on' : '') + '" data-act="binv" aria-label="Invested"></button></div>' +
+    '<div class="field"><label for="bmail">Biller’s email address (optional)</label><input class="inp" id="bmail" type="email" value="' + esc(x.emailSender) + '" placeholder="billing@provider.com"><span class="note">Amount and due date are read from this sender’s emails every morning.</span></div>' +
+    '<div class="field"><label for="bnote">Note</label><input class="inp" id="bnote" value="' + esc(x.note) + '" placeholder="Account / CA number"></div>' +
+    '<button class="big" data-act="bsave">Save bill</button></div></div>';
+  return html;
+};
+function readBill() { var x = S.billEdit.b; x.name = val('bname'); x.dueDay = +val('bdue') || 1; x.account = val('bacc') || x.account; if (document.getElementById('bto')) x.toAccount = val('bto'); x.emailSender = val('bmail'); x.note = val('bnote'); S.billEdit.amount = val('bamt'); }
+on('bset', function (a) { readBill(); var p = a.split('|'); S.billEdit.b[p[0]] = p[1]; render(); });
+on('binv', function () { readBill(); S.billEdit.b.invested = !L.truthy(S.billEdit.b.invested); render(); });
+on('brep', function (o) { readBill(); S.billEdit.b.months = { 'Every month': '', 'Every 2 months': '2,4,6,8,10,12', 'Every 3 months': '1,4,7,10', 'Once a year': String(+L.addMonths(CUR, 1).slice(5, 7)) }[o]; render(); });
+on('bmon', function (m) { readBill(); var ms = String(S.billEdit.b.months || '').split(',').filter(String).map(Number); var i = ms.indexOf(+m); if (i >= 0) ms.splice(i, 1); else ms.push(+m); ms.sort(function (a, b) { return a - b; }); S.billEdit.b.months = ms.join(','); render(); });
+on('bsave', function () {
+  readBill(); var E = S.billEdit, x = E.b;
+  if (!x.name) { toast('Give the bill a name'); return; }
+  if (!x.id) {
+    var opts = E.amount !== '' ? { amount: num(E.amount), from: E.from, only: false } : null;
+    call('api_saveBill', x, opts).then(apply).then(function () { S.billEdit = null; toast('Bill saved'); go('#/month/' + CUR); });
+    return;
+  }
+  var amtChanged = E.amount !== '' && num(E.amount) !== num(E.origAmount), dayChanged = +x.dueDay !== +E.origDay;
+  var newDay = x.dueDay; x.dueDay = E.origDay;   // the due day goes through the "only / every month" choice
+  call('api_saveBill', x, null).then(apply).then(function () {
+    var back = '#/month/' + E.from;
+    if (!amtChanged && !dayChanged) { S.billEdit = null; toast('Bill saved'); go(back); return; }
+    S.chg = { billId: x.id, month: E.from, amount: E.amount, day: String(newDay) }; S.afterChg = back; S.billEdit = null;
+    S.sheet = changeSheet; render();
+  });
+});
+
+// ---- Accounts
+VIEWS.accounts = function () {
+  var bank = 0, owed = 0;
+  var cards = D.Accounts.filter(function (a) { return !L.truthy(a.closed); }).sort(function (a, b) { return +a.order - +b.order; }).map(function (a) {
+    var b = L.balance(D, a.id), debt = a.kind === 'loan' || a.kind === 'card';
+    if (debt) owed += -b; else bank += b;
+    var t = L.accountMonth(D, a.id, CUR).totals;
+    var line = debt ? (a.kind === 'card' ? 'Next bill due ' + L.dayLabel(L.cardStatus(D, TODAY).openDue) : 'This month: repaid ' + inr(t.transferIn + t.other)) : 'This month: in ' + inr(t.income + t.transferIn) + ' · out ' + inr(t.spent + t.invested + t.transferOut);
+    return '<a class="list" style="margin:0 0 10px;display:block;text-decoration:none;color:inherit;padding:14px" href="' + (a.kind === 'card' ? '#/card' : '#/account/' + a.id + '/' + CUR) + '">' +
+      '<div style="display:flex;align-items:center;gap:12px"><div style="width:40px;height:40px;border-radius:10px;background:' + (debt ? '#FFEDD5;color:#9A3412' : '#E6F2F0;color:#0F3D38') + ';display:flex;align-items:center;justify-content:center;font:600 14px Space Grotesk,sans-serif;flex:none">' + esc(a.name.replace(/[^A-Za-z ]/g, '').split(' ').filter(String).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</div>' +
+      '<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:16px">' + esc(a.name) + '</div><div class="note">' + esc(a.note || a.kind) + '</div></div>' +
+      '<div style="text-align:right"><div class="note">' + (debt ? 'Owed' : 'Balance') + '</div><div style="font-weight:600;font-size:16px">' + inr(debt ? -b : b, true) + '</div></div></div>' +
+      '<div style="border-top:1px solid #EEF0EE;margin-top:12px;padding-top:10px;font-size:13px;color:#4B5552">' + line + '</div></a>';
+  }).join('');
+  return topBar('Accounts', { right: '<a class="pill" href="#/accedit/new">' + ic('plus', 16) + 'Account</a><a class="pill primary" href="#/add">' + ic('plus', 16) + 'Add entry</a>' }) +
+    '<div class="scroll"><div class="wrap"><div class="card-dark" style="margin-bottom:14px"><div class="grid2"><div class="stat"><span class="l">In bank accounts</span><span class="v mint">' + inr(bank) + '</span></div><div class="stat"><span class="l">Owed (loan + card)</span><span class="v amber">' + inr(owed) + '</span></div></div></div>' + cards + '<div style="height:76px"></div></div></div>' + quickAdd();
+};
+
+// ---- One account, one month
+VIEWS.account = function (id, m) {
+  m = m || CUR; var a = L.account(D, id); if (!a) return topBar('Account', { back: '#/accounts' });
+  var am = L.accountMonth(D, id, m), t = am.totals, debt = a.kind === 'loan';
+  var tabs = ['All', 'Income', 'Spent', 'Invested', 'Transfers'];
+  var rows = am.rows.filter(function (e) { var f = S.acc.filter; return f === 'All' || (f === 'Income' && e.type === 'income') || (f === 'Spent' && e.type === 'expense') || (f === 'Invested' && e.type === 'invested') || (f === 'Transfers' && (e.type === 'transfer' || e.type === 'other')); });
+  var html = '<div class="top"><a class="icon-btn" href="#/accounts" aria-label="Back">' + ic('back', 22) + '</a><div style="flex:1"><h1 style="margin:0;font:600 22px Space Grotesk,sans-serif">' + esc(a.name) + '</h1><div class="note">' + L.monthName(m) + '</div></div>' +
+    '<a class="icon-btn" href="#/accedit/' + id + '" aria-label="Edit account">' + ic('edit', 20) + '</a><a class="icon-btn" href="#/account/' + id + '/' + L.addMonths(m, -1) + '" aria-label="Previous month">' + ic('back') + '</a><a class="icon-btn" href="#/account/' + id + '/' + L.addMonths(m, 1) + '" aria-label="Next month">' + ic('next') + '</a></div>';
+  html += '<div class="scroll"><div class="wrap"><div class="card-dark"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div class="stat"><span class="l">' + (debt ? 'Owed at month end' : 'Balance at month end') + '</span><span class="v" style="font-size:28px">' + inr(debt ? -am.closing : am.closing, true) + '</span></div><span class="note" style="color:#B7CBC7">Start: ' + inr(debt ? -am.opening : am.opening, true) + '</span></div>' +
+    '<div class="grid3"><div class="stat"><span class="l">Income</span><span class="v sm mint">' + inr(t.income) + '</span></div><div class="stat"><span class="l">Spent</span><span class="v sm">' + inr(t.spent) + '</span></div><div class="stat"><span class="l">Invested</span><span class="v sm">' + inr(t.invested) + '</span></div></div>' +
+    '<span class="note" style="color:#B7CBC7">Transfers: ' + inr(t.transferIn) + ' in · ' + inr(t.transferOut) + ' out' + (t.other ? ' · ' + inr(t.other) + ' paid by others' : '') + '</span></div></div>';
+  html += '<div class="chips">' + tabs.map(function (x) { return '<button class="chip ' + (S.acc.filter === x ? 'on' : '') + '" data-act="afilter" data-arg="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+  html += '<div class="list">' + (rows.length ? rows.map(function (e) {
+    var amt = num(e.amount), cls = e.type === 'income' ? 'income' : e.type === 'transfer' || e.type === 'other' ? 'transfer' : e.type === 'invested' ? 'invested' : '';
+    return '<div class="row" data-act="entry" data-arg="' + e.id + '">' + dateCell(e, 44) + '<div class="main"><span class="t" style="font-size:14px">' + esc(e.text) + '</span><span class="s">' + entrySub(e, false) + '</span></div><span class="amt" style="color:' + (amt > 0 ? '#0F766E' : cls === 'transfer' ? '#5B21B6' : '#1C2321') + '">' + (amt > 0 ? '+' : '') + inr(amt) + '</span></div>';
+  }).join('') : '<div class="empty">No entries in ' + L.monthName(m) + '</div>') + '</div><div style="height:70px"></div></div>';
+  html += '<a class="fab" href="#/add/' + id + '">' + ic('plus', 18, '#fff', 2.4) + 'Add entry</a>';
+  return html;
+};
+on('afilter', function (f) { S.acc.filter = f; render(); });
+on('entry', function (id) {
+  var e = L.byId(D.Entries, id); if (!e) return;
+  var pair = e.transferId ? D.Entries.filter(function (x) { return x.transferId === e.transferId && x.id !== e.id; })[0] : null;
+  var out = !pair || num(e.amount) < 0 ? e : pair, inn = out === e ? pair : e;
+  S.ed = { id: id, transfer: !!e.transferId, date: e.date, amount: String(Math.abs(num(e.amount))), text: e.text || '', type: e.type,
+    dir: num(e.amount) >= 0 ? 'in' : 'out', account: e.transferId ? out.account : e.account, toAccount: inn ? inn.account : '', billId: e.billId,
+    auto: e.source === 'bank', isNew: isNew(e) };
+  S.sheet = entrySheet; render();
+  if (isNew(e)) setTimeout(function () { var r = document.getElementById('edtext'); if (r) { r.focus(); r.select(); } }, 350);
+});
+function entrySheet() {
+  var E = S.ed, accs = D.Accounts.filter(function (a) { return !L.truthy(a.closed) || a.id === E.account || a.id === E.toAccount; });
+  var sel = function (id, cur) { return '<select class="inp" id="' + id + '">' + accs.map(function (a) { return '<option value="' + a.id + '"' + (a.id === cur ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select>'; };
+  var bill = E.billId ? L.bill(D, E.billId) : null;
+  var html = '<div class="sheet-bg" data-act="closesheet"><div class="sheet" data-act="noop"><div class="handle"></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center"><h1 style="margin:0;font:600 20px Space Grotesk,sans-serif">Edit ' + (E.transfer ? 'transfer' : 'entry') + '</h1><button class="icon-btn" data-act="closesheet" aria-label="Close">' + ic('close') + '</button></div>';
+  if (!E.transfer) {
+    html += '<div class="seg" style="grid-template-columns:repeat(3,1fr)">' + [['expense', 'Expense'], ['income', 'Income'], ['invested', 'Invested']].map(function (t) { return '<button class="' + (E.type === t[0] ? 'on' : '') + '" data-act="edtype" data-arg="' + t[0] + '" style="font-size:14px">' + t[1] + '</button>'; }).join('') + '</div>';
+    if (E.type === 'other') html += '<span class="note">Paid by someone else — not from your accounts.</span>';
+  }
+  html += '<div class="grid2"><div class="field"><label for="edamt">Amount (₹)</label><input class="inp" id="edamt" inputmode="decimal" value="' + esc(E.amount) + '" style="font-weight:600;border:2px solid #0F766E"></div>' +
+    '<div class="field"><label for="eddate">Date</label><input class="inp" type="date" id="eddate" value="' + esc(E.date) + '"></div></div>';
+  if (E.transfer) {
+    html += '<div class="grid2"><div class="field"><label for="edfrom">From</label>' + sel('edfrom', E.account) + '</div><div class="field"><label for="edto">To</label>' + sel('edto', E.toAccount) + '</div></div>';
+  } else {
+    html += '<div class="field"><label for="edacc">Account</label>' + sel('edacc', E.account) + '</div>' +
+      '<div class="field"><span class="lbl">Money</span><div class="seg" style="grid-template-columns:1fr 1fr"><button class="' + (E.dir === 'out' ? 'on' : '') + '" data-act="eddir" data-arg="out">Out (−)</button><button class="' + (E.dir === 'in' ? 'on' : '') + '" data-act="eddir" data-arg="in">In (+)</button></div><span class="note">"In" on an expense means a refund or cashback.</span></div>' +
+      ''
+  }
+  html += '<div class="field"><label for="edtext">Remark</label><textarea class="inp" id="edtext" rows="2" style="height:auto;min-height:64px;padding:12px 14px;line-height:1.4;resize:vertical" placeholder="e.g. milk, sugar, shampoo">' + esc(E.text) + '</textarea>' +
+    (E.auto && E.isNew ? '<span class="note">Filled in from the bank email — change it to what it was for.</span>' : '') + '</div>';
+  var src = (L.byId(D.Entries, E.id) || {}).source;
+  if (src === 'bank') html += '<span class="note"><span class="auto">Auto ✉</span> Added automatically from a bank alert. Saving marks it as checked.</span>';
+  else if (src === 'email' || src === 'auto' || (src === 'app' && bill)) html += '<span class="note"><span class="auto">' + (src === 'email' ? 'Auto ✉' : 'Auto') + '</span> ' + (src === 'email' ? 'Added automatically — amount from the bill email.' : 'Added automatically when the bill was marked paid.') + '</span>';
+  if (bill) html += '<span class="note">Part of the ' + esc(bill.name) + ' payment — the bill’s paid amount and date update too.</span>';
+  html += '<div style="display:flex;gap:10px"><button class="big ghost" data-act="edel" data-arg="' + E.id + '" style="width:auto;padding:0 18px;color:#B42318">Delete</button><button class="big" data-act="esave">Save changes</button></div></div></div>';
+  return html;
+}
+function readEd() {
+  var E = S.ed; if (!E) return;
+  E.amount = val('edamt'); E.date = val('eddate') || E.date; E.text = val('edtext');
+  if (E.transfer) { E.account = val('edfrom') || E.account; E.toAccount = val('edto') || E.toAccount; }
+  else { E.account = val('edacc') || E.account; }
+}
+on('edtype', function (t) { readEd(); S.ed.type = t; S.ed.dir = t === 'income' ? 'in' : 'out'; render(); });
+on('eddir', function (d) { readEd(); S.ed.dir = d; render(); });
+on('esave', function () {
+  readEd(); var E = S.ed;
+  if (!(num(E.amount) > 0)) { toast('Enter the amount'); return; }
+  if (!E.date) { toast('Pick a date'); return; }
+  if (E.transfer && E.account === E.toAccount) { toast('Pick two different accounts'); return; }
+  S.sheet = null;
+  var u = { id: E.id, date: E.date, amount: num(E.amount), text: E.text, account: E.account };
+  if (E.transfer) u.toAccount = E.toAccount; else { u.type = E.type; u.dir = E.dir; }
+  call('api_updateEntry', u).then(apply).then(function () { toast('Saved'); });
+});
+on('edel', function (id) {
+  var e = L.byId(D.Entries, id);
+  if (!confirm('Delete this entry' + (e && e.transferId ? ' and its other side' : '') + (e && e.billId ? '? The bill will show as not paid.' : '?'))) return;
+  S.sheet = null;
+  var pay = D.Payments.filter(function (p) { return String(p.entryIds || '').split(',').indexOf(id) >= 0; })[0];
+  (pay ? call('api_unpay', pay.id) : call('api_deleteEntry', id)).then(apply).then(function () { toast('Deleted'); });
+});
+
+// ---- paste a bank SMS (for banks that only send SMS)
+on('smsopen', function () {
+  S.sheet = function () {
+    return '<div class="sheet-bg" data-act="closesheet"><div class="sheet" data-act="noop"><div class="handle"></div><div style="display:flex;justify-content:space-between;align-items:center"><h1 style="margin:0;font:600 20px Space Grotesk,sans-serif">Paste a bank SMS</h1><button class="icon-btn" data-act="closesheet" aria-label="Close">' + ic('close') + '</button></div>' +
+      '<span class="note">In Messages, long-press the bank SMS › Copy, then paste it here. It’s read like a bank alert email: amount, account (by last digits), in or out.</span>' +
+      '<textarea id="smstext" class="inp" style="height:140px;padding:12px;line-height:1.4;resize:vertical" placeholder="Your A/c XX5555 is debited by Rs.500.00 on 13-12-26…"></textarea>' +
+      '<div class="field"><label for="smsdate">Date</label><input class="inp" type="date" id="smsdate" value="' + TODAY + '"></div>' +
+      '<button class="big" data-act="smsadd">Add entry</button></div></div>';
+  };
+  render(); setTimeout(function () { var t = document.getElementById('smstext'); if (t) t.focus(); }, 80);
+});
+on('smsadd', function () {
+  var t = val('smstext').trim(), d = val('smsdate') || TODAY;
+  if (t.length < 15) { toast('Paste the bank SMS first'); return; }
+  S.sheet = null;
+  call('api_addFromText', t, d).then(apply).then(function (r) {
+    var x = r && r.result || {};
+    var log = (D.MailLog || []).slice(-1)[0];
+    if (x.added) toast('Added from SMS'); else if (x.matched) toast('Already in your entries — linked'); else toast('Could not read it: ' + (log ? log.result.replace(/^skipped: /, '') : 'unknown'));
+  });
+});
+// ---- Add entry
+VIEWS.add = function (accId) {
+  var E = S.entry; if (!E.kind) E.kind = 'expense';
+  if (accId && !E.account) E.account = accId; if (!E.account) E.account = 'hdfc';
+  if (!E.date) E.date = TODAY;
+  var accs = D.Accounts.filter(function (a) { return !L.truthy(a.closed); });
+  var html = topBar('New entry', { back: E.back ? E.back : accId ? (L.account(D, accId).kind === 'card' ? '#/card' : '#/account/' + accId + '/' + CUR) : '#/accounts' });
+  html += '<div class="scroll"><div class="form"><div class="seg" style="grid-template-columns:repeat(4,1fr)">' + [['expense', 'Expense'], ['income', 'Income'], ['invested', 'Invested'], ['transfer', 'Transfer']].map(function (k) { return '<button class="' + (E.kind === k[0] ? 'on' : '') + '" data-act="ekind" data-arg="' + k[0] + '" style="font-size:14px">' + k[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="field" style="align-items:center"><label for="eamt">Amount</label><input id="eamt" inputmode="decimal" value="' + esc(E.amount || '') + '" placeholder="₹ 0" style="width:100%;text-align:center;border:none;background:transparent;font:600 40px Space Grotesk,sans-serif;color:' + (E.kind === 'income' ? '#0F766E' : E.kind === 'transfer' ? '#5B21B6' : '#1C2321') + '"></div>';
+  if (E.kind === 'transfer') {
+    html += '<div class="grid2"><div class="field"><label for="efrom">From</label><select class="inp" id="efrom">' + accs.map(function (a) { return '<option value="' + a.id + '"' + (a.id === E.account ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="eto">To</label><select class="inp" id="eto">' + accs.map(function (a) { return '<option value="' + a.id + '"' + (a.id === E.toAccount ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></div></div>' +
+      '<span class="note">Not counted as income or spending — e.g. paying the card in advance, or moving money between banks.</span>';
+  } else {
+    html += '<div class="field"><span class="lbl">' + (E.kind === 'income' ? 'Received in' : 'Paid from') + '</span><div class="choice">' + accs.filter(function (a) { return a.kind !== 'loan'; }).map(function (a) { return '<button class="opt ' + (E.account === a.id ? 'on' : '') + '" data-act="eacc" data-arg="' + a.id + '">' + esc(a.name) + '</button>'; }).join('') + '</div></div>';
+  }
+  html += '<div class="field"><label for="etext">Remark</label><textarea class="inp" id="etext" rows="2" style="height:auto;min-height:64px;padding:12px 14px;line-height:1.4;resize:vertical" placeholder="e.g. milk, sugar, shampoo">' + esc(E.text || '') + '</textarea></div>' +
+    '<div class="field"><label for="edate">Date</label><input class="inp" type="date" id="edate" value="' + E.date + '"></div>' +
+    '<button class="big" data-act="esubmit">Save ' + E.kind + '</button><button class="big ghost" data-act="smsopen">Paste a bank SMS instead</button><span class="note" style="text-align:center">Paying a fixed bill? Tap it on the Bills tab instead.</span></div></div>';
+  return html;
+};
+function readEntry() { var E = S.entry; E.amount = val('eamt'); E.date = val('edate') || E.date; E.text = val('etext'); if (E.kind === 'transfer') { E.account = val('efrom') || E.account; E.toAccount = val('eto') || E.toAccount; } }
+on('ekind', function (k) { readEntry(); S.entry.kind = k; render(); });
+on('eacc', function (a) { readEntry(); S.entry.account = a; render(); });
+on('esubmit', function () {
+  readEntry(); var E = S.entry;
+  if (!(num(E.amount) > 0)) { toast('Enter the amount'); return; }
+  if (E.kind === 'transfer' && (!E.toAccount || E.toAccount === E.account)) { toast('Pick two different accounts'); return; }
+  var back = location.hash;
+  call('api_addEntry', { kind: E.kind, date: E.date, account: E.account, toAccount: E.toAccount, amount: num(E.amount), text: E.text, advance: !!E.advance }).then(apply).then(function () {
+    var acc = E.kind === 'transfer' && L.account(D, E.toAccount).kind === 'card' ? 'card' : E.account; var backTo = E.back; S.entry = {}; toast((E.kind === 'income' ? 'Income' : E.kind === 'expense' ? 'Expense' : 'Entry') + ' of ' + inr(num(E.amount)) + ' saved');
+    if (backTo) { go(backTo); return; }
+    go(acc === 'card' || (L.account(D, acc) || {}).kind === 'card' ? '#/card' : '#/account/' + acc + '/' + L.monthOf(E.date));
+  });
+});
+
+// ---- Add / edit account
+VIEWS.accedit = function (id) {
+  var a = id && id !== 'new' ? L.account(D, id) : { id: '', name: '', kind: 'bank', owner: 'Tejas', note: '', opening: 0, statementDay: '', dueDay: '' };
+  if (!S.accEdit || S.accEdit.id !== (a.id || 'new')) S.accEdit = { id: a.id || 'new', a: JSON.parse(JSON.stringify(a)) };
+  var x = S.accEdit.a;
+  return topBar(x.id ? 'Edit account' : 'New account', { back: x.id ? (x.kind === 'card' ? '#/card' : '#/account/' + x.id + '/' + CUR) : '#/accounts' }) + '<div class="scroll"><div class="form">' +
+    '<div class="field"><label for="aname">Account name</label><input class="inp" id="aname" value="' + esc(x.name) + '" placeholder="e.g. SBI Savings"></div>' +
+    '<div class="field"><span class="lbl">Type</span><div class="choice">' + [['bank', 'Bank account'], ['card', 'Credit card'], ['loan', 'Loan / overdraft'], ['cash', 'Cash']].map(function (k) { return '<button class="opt ' + (x.kind === k[0] ? 'on' : '') + '" data-act="akind" data-arg="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div></div>' +
+    '<div class="field"><span class="lbl">Whose account</span><div class="choice">' + ['Tejas', 'Ishita', 'Atharva'].map(function (o) { return '<button class="opt ' + (x.owner === o ? 'on' : '') + '" data-act="aowner" data-arg="' + o + '">' + o + '</button>'; }).join('') + '</div></div>' +
+    (x.kind === 'card' ? '<div class="grid2"><div class="field"><label for="ast">Statement day</label><input class="inp" id="ast" inputmode="numeric" value="' + esc(x.statementDay || 18) + '"></div><div class="field"><label for="adue">Pay by (day of next month)</label><input class="inp" id="adue" inputmode="numeric" value="' + esc(x.dueDay || 9) + '"></div></div>' : '') +
+    '<div class="field"><label for="adig">Last digits of the ' + (x.kind === 'card' ? 'card' : 'account') + ' number</label><input class="inp" id="adig" inputmode="numeric" value="' + esc(x.digits || '') + '" placeholder="e.g. 4321"><span class="note">Bank alert emails that mention these digits (like XX4321) are added to this account automatically. Two numbers? Separate with a comma.</span></div>' +
+    '<div class="field"><label for="anote">Note</label><input class="inp" id="anote" value="' + esc(x.note) + '" placeholder="e.g. what it is used for"></div>' +
+    (x.id ? '' : '<div class="field"><label for="aopen">' + (x.kind === 'loan' || x.kind === 'card' ? 'Amount owed now' : 'Balance now') + '</label><input class="inp" id="aopen" inputmode="decimal" placeholder="₹ 0"></div>') +
+    '<button class="big" data-act="asave">Save account</button></div></div>';
+};
+function readAcc() { var x = S.accEdit.a; x.name = val('aname'); x.note = val('anote'); x.digits = val('adig').replace(/[^0-9,]/g, ''); if (document.getElementById('ast')) { x.statementDay = +val('ast') || 18; x.dueDay = +val('adue') || 9; } if (document.getElementById('aopen')) x._open = val('aopen'); }
+on('akind', function (k) { readAcc(); S.accEdit.a.kind = k; render(); });
+on('aowner', function (o) { readAcc(); S.accEdit.a.owner = o; render(); });
+on('asave', function () {
+  readAcc(); var x = S.accEdit.a; if (!x.name) { toast('Give it a name'); return; }
+  if (!x.id) { var o = num(x._open); x.opening = (x.kind === 'loan' || x.kind === 'card') ? -o : o; x.openingDate = TODAY; }
+  delete x._open;
+  call('api_saveAccount', x).then(apply).then(function () { S.accEdit = null; toast('Account saved'); go('#/accounts'); });
+});
+
+// ---- Investments
+VIEWS.invest = function (tab) {
+  var T = tab || S.inv.tab; S.inv.tab = T;
+  var html = topBar('Investments', { right: '<a class="pill primary" href="#/invadd/' + T + '">' + ic('plus', 16) + 'Add</a>' });
+  html += '<div class="scroll"><div class="wrap"><div class="seg" style="grid-template-columns:repeat(3,1fr)">' + ['FD', 'SIP', 'Shares'].map(function (t) { return '<button class="' + (T === t ? 'on' : '') + '" data-act="itab" data-arg="' + t + '">' + t + '</button>'; }).join('') + '</div></div>';
+  var items = [], people = [], sum = {};
+  if (T === 'FD') {
+    var all = D.FDs.slice();
+    people = ['All'].concat(all.map(function (f) { return f.holder; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }));
+    var list = all.filter(function (f) { return S.inv.who === 'All' || f.holder === S.inv.who; });
+    var act = list.filter(function (f) { return L.truthy(f.active); });
+    var soon = L.iso(new Date(L.parseDate(TODAY).getTime() + 30 * 86400000));
+    var mat = act.filter(function (f) { return f.end && f.end >= TODAY && f.end <= soon; }).length;
+    sum = { title: (S.inv.who === 'All' ? 'Whole family' : S.inv.who) + ' · ' + act.length + ' active', l1: 'Deposited', v1: inr(act.reduce(function (s, f) { return s + (f.type === 'RD' ? 0 : num(f.deposit)); }, 0)), l2: 'At maturity', v2: inr(act.reduce(function (s, f) { return s + num(f.maturity); }, 0)), note: mat ? mat + ' maturing in the next 30 days' : '' };
+    // coming maturities first (soonest on top), then ones already past their date, newest first
+    act.sort(function (a, b) {
+      var pa = a.end && a.end < TODAY, pb = b.end && b.end < TODAY;
+      if (pa !== pb) return pa ? 1 : -1;
+      return pa ? (a.end < b.end ? 1 : -1) : ((a.end || '9999') < (b.end || '9999') ? -1 : 1);
+    });
+    var pastCount = act.filter(function (f) { return f.end && f.end < TODAY; }).length;
+    if (pastCount) sum.note = (sum.note ? sum.note + ' · ' : '') + pastCount + ' past maturity — renew or close';
+    items = act.map(function (f) {
+      var past = f.end && f.end < TODAY, days = f.end ? Math.round((L.parseDate(f.end) - L.parseDate(TODAY)) / 86400000) : null;
+      return { chip: f.holder, name: (f.type === 'RD' ? 'RD · ' : '') + f.bank + ' · ' + f.number, meta: [f.rate ? f.rate + '%' : '', f.status].filter(String).join(' · '), value: f.type === 'RD' ? inr(num(f.deposit)) + '/mo' : inr(num(f.maturity)), sub: f.type === 'RD' ? 'recurring' : 'from ' + inr(num(f.deposit)),
+        left: f.end ? (past ? 'Matured ' : 'Matures ') + L.dayLabel(f.end) + ' ' + f.end.slice(0, 4) : 'No maturity date', right: past ? 'Renew or close?' : days === 0 ? 'Today' : days !== null && days <= 30 ? 'In ' + days + ' day' + (days > 1 ? 's' : '') : 'Active', warn: past || (days !== null && days <= 30), past: past };
+    });
+    var closed = list.length - act.length;
+    if (closed) sum.foot = closed + ' closed FDs kept as history';
+  } else if (T === 'SIP') {
+    people = ['All'].concat(D.SIPs.map(function (s) { return s.investor; }).filter(function (v, i, a) { return a.indexOf(v) === i; }));
+    var sl = D.SIPs.filter(function (s) { return S.inv.who === 'All' || s.investor === S.inv.who; });
+    var sa = sl.filter(function (s) { return L.truthy(s.active); });
+    var mine = D.SIPs.filter(function (s) { return L.truthy(s.active) && s.investor === 'Tejas'; }).reduce(function (t, s) { return t + num(s.amount); }, 0);
+    sum = { title: (S.inv.who === 'All' ? 'Whole family' : S.inv.who) + ' · ' + sa.length + ' active SIPs', l1: 'Going in every month', v1: inr(sa.reduce(function (t, s) { return t + num(s.amount); }, 0)), l2: 'Your share in budget', v2: inr(mine), note: (sl.length - sa.length) ? (sl.length - sa.length) + ' closed — withdrawal pending' : '' };
+    items = sl.sort(function (a, b) { return L.truthy(b.active) - L.truthy(a.active) || num(b.amount) - num(a.amount); }).map(function (s) {
+      return { chip: s.investor, name: s.scheme, meta: 'Folio ' + s.folio, value: inr(num(s.amount)), sub: 'per month', left: s.start ? 'Since ' + String(s.start).slice(0, 7) : '', right: L.truthy(s.active) ? 'Active' : s.status, warn: !L.truthy(s.active) };
+    });
+  } else {
+    var h = L.holdings(D);
+    sum = { title: 'Tejas · ' + h.length + ' companies', l1: 'Total cost', v1: inr(h.reduce(function (t, x) { return t + x.cost; }, 0)), l2: 'Profit booked', v2: inr(h.realised, true), note: '' };
+    items = h.map(function (x) { return { chip: x.qty + ' sh', name: x.company, meta: 'Avg ' + inr(x.cost / x.qty, true) + ' per share', value: inr(x.cost), sub: 'cost', left: 'Since ' + L.dayLabel(x.first) + ' ' + String(x.first).slice(0, 4), right: '', warn: false }; });
+  }
+  html += '<div class="wrap" style="margin-top:12px"><div class="card-dark"><span class="note" style="color:#B7CBC7">' + esc(sum.title) + '</span><div class="grid2"><div class="stat"><span class="l">' + sum.l1 + '</span><span class="v">' + sum.v1 + '</span></div><div class="stat"><span class="l">' + sum.l2 + '</span><span class="v mint">' + sum.v2 + '</span></div></div>' + (sum.note ? '<span class="note amber" style="color:#FDBA74">' + sum.note + '</span>' : '') + '</div></div>';
+  if (T !== 'Shares') html += '<div class="chips">' + people.map(function (p) { return '<button class="chip ' + (S.inv.who === p ? 'on' : '') + '" data-act="iwho" data-arg="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div>';
+  else html += '<div class="wrap" style="margin-top:12px"><a class="big ghost" href="#/calc" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none">' + ic('calc', 18, '#0F766E') + 'Brokerage calculator</a></div>';
+  var firstPast = items.findIndex(function (i) { return i.past; });
+  html += '<div class="wrap" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">' + items.map(function (i, k) {
+    return (k === firstPast ? '<div class="sec-h" style="padding:10px 4px 0"><h2>Past maturity date</h2><span>still marked active</span></div>' : '') + '<div class="list" style="margin:0;padding:14px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:10px;align-items:flex-start"><span class="tag income" style="flex:none">' + esc(i.chip) + '</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">' + esc(i.name) + '</div><div class="note">' + esc(i.meta) + '</div></div><div style="text-align:right;flex:none"><div style="font-weight:600">' + i.value + '</div><div class="note">' + esc(i.sub) + '</div></div></div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #EEF0EE;padding-top:8px"><span class="note">' + esc(i.left) + '</span><span style="' + (i.warn ? 'color:#B45309;font-weight:600' : 'color:#4B5552') + '">' + esc(i.right) + '</span></div></div>';
+  }).join('') + (sum.foot ? '<span class="note" style="text-align:center">' + sum.foot + '</span>' : '') + '</div></div>';
+  return html;
+};
+on('itab', function (t) { S.inv.tab = t; S.inv.who = 'All'; go('#/invest/' + t); });
+on('iwho', function (p) { S.inv.who = p; render(); });
+
+// ---- Brokerage calculator
+VIEWS.calc = function () {
+  var C = S.calc, r = L.brokerage(D, C.side, C.broker, num(C.qty), num(C.price)), f = function (n) { return inr(n, true); };
+  var lines = [['Gross value', r.gross], ['Brokerage', r.brokerage], ['GST on brokerage', r.gst]].concat(C.side === 'Buy' ? [['Stamp duty', r.stamp], ['Transaction charges', r.txn], ['GST on stamp duty', r.gstStamp], ['STT', r.stt]] : []);
+  return topBar('Brokerage calculator', { back: '#/invest/Shares' }) + '<div class="scroll"><div class="form">' +
+    '<div class="seg" style="grid-template-columns:1fr 1fr"><button class="' + (C.side === 'Buy' ? 'on' : '') + '" data-act="cset" data-arg="side|Buy">Buy</button><button class="' + (C.side === 'Sell' ? 'on' : '') + '" data-act="cset" data-arg="side|Sell">Sell</button></div>' +
+    '<div class="field"><span class="lbl">Broker</span><div class="grid2">' + [['SKY', L.setting(D, 'brokerage.SKY.pct', 2.5) + '% brokerage'], ['MO', '₹' + L.setting(D, 'brokerage.MO.flat', 25) + ' per order']].map(function (b) { return '<button class="opt ' + (C.broker === b[0] ? 'on' : '') + '" data-act="cset" data-arg="broker|' + b[0] + '" style="height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center"><b>' + b[0] + '</b><span class="note">' + b[1] + '</span></button>'; }).join('') + '</div></div>' +
+    '<div class="grid2"><div class="field"><label for="cq">Quantity</label><input class="inp" id="cq" inputmode="numeric" value="' + esc(C.qty) + '" oninput="S.calc.qty=this.value;calcRefresh()"></div><div class="field"><label for="cp">Price per share (₹)</label><input class="inp" id="cp" inputmode="decimal" value="' + esc(C.price) + '" oninput="S.calc.price=this.value;calcRefresh()"></div></div>' +
+    '<div id="calcout">' + calcOut(lines, r, C) + '</div></div></div>';
+};
+function calcOut(lines, r, C) {
+  return '<div class="list" style="margin:0;padding:4px 14px">' + lines.map(function (l) { return '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #EEF0EE;font-size:14px"><span class="note" style="font-size:14px">' + l[0] + '</span><span>' + inr(l[1], true) + '</span></div>'; }).join('') + '</div>' +
+    '<div class="card-dark" style="margin-top:14px"><div class="grid2"><div class="stat"><span class="l">' + (C.side === 'Buy' ? 'Final amount to pay' : 'Final amount you get') + '</span><span class="v">' + inr(r.total, true) + '</span></div><div class="stat"><span class="l">Net price per share</span><span class="v mint">' + (num(C.qty) ? inr(r.perShare, true) : '—') + '</span></div></div></div>';
+}
+function calcRefresh() { var C = S.calc, r = L.brokerage(D, C.side, C.broker, num(C.qty), num(C.price)); var lines = [['Gross value', r.gross], ['Brokerage', r.brokerage], ['GST on brokerage', r.gst]].concat(C.side === 'Buy' ? [['Stamp duty', r.stamp], ['Transaction charges', r.txn], ['GST on stamp duty', r.gstStamp], ['STT', r.stt]] : []); document.getElementById('calcout').innerHTML = calcOut(lines, r, C); }
+on('cset', function (a) { var p = a.split('|'); S.calc.qty = val('cq'); S.calc.price = val('cp'); S.calc[p[0]] = p[1]; render(); });
+
+// ---- Add investment
+VIEWS.invadd = function (tab) {
+  tab = tab || 'FD';
+  var F = { FD: [['holder', 'Holder', 'Tejas'], ['bank', 'Bank', 'GBCB'], ['number', 'FD number', ''], ['rate', 'Interest rate %', ''], ['deposit', 'Deposit amount (₹)', ''], ['maturity', 'Maturity amount (₹)', ''], ['start', 'Start date', TODAY, 'date'], ['end', 'Maturity date', '', 'date'], ['status', 'Status / note', 'Active']],
+    SIP: [['investor', 'Investor', 'Tejas'], ['scheme', 'Scheme', ''], ['folio', 'Folio no.', ''], ['amount', 'Monthly amount (₹)', ''], ['start', 'Start date', TODAY, 'date']],
+    Shares: [['date', 'Trade date', TODAY, 'date'], ['company', 'Company', ''], ['side', 'Buy or Sell', 'Buy'], ['qty', 'Quantity', ''], ['price', 'Price (₹)', ''], ['brokerage', 'Brokerage (₹)', ''], ['taxes', 'Taxes (₹)', ''], ['net', 'Net value (₹)', '']] }[tab];
+  return topBar('Add ' + (tab === 'Shares' ? 'share trade' : tab), { back: '#/invest/' + tab }) + '<div class="scroll"><div class="form">' +
+    F.map(function (f) { return '<div class="field"><label for="iv_' + f[0] + '">' + f[1] + '</label><input class="inp" id="iv_' + f[0] + '" ' + (f[3] === 'date' ? 'type="date"' : '') + ' value="' + esc(f[2]) + '"></div>'; }).join('') +
+    '<button class="big" data-act="isave" data-arg="' + tab + '">Save</button></div></div>';
+};
+on('isave', function (tab) {
+  var row = {}; document.querySelectorAll('[id^=iv_]').forEach(function (el) { row[el.id.slice(3)] = el.value; });
+  ['rate', 'deposit', 'maturity', 'amount', 'qty', 'price', 'brokerage', 'taxes', 'net'].forEach(function (k) { if (row[k] !== undefined) row[k] = num(row[k]); });
+  var sheetName = { FD: 'FDs', SIP: 'SIPs', Shares: 'Shares' }[tab];
+  if (tab === 'FD') { row.type = 'FD'; row.active = true; }
+  if (tab === 'SIP') { row.status = 'Active'; row.active = true; }
+  if (tab === 'Shares' && !row.net) row.net = row.qty * row.price + (row.brokerage || 0) + (row.taxes || 0);
+  call('api_addInvestment', sheetName, row).then(apply).then(function () { toast('Saved'); go('#/invest/' + tab); });
+});
+
+// ---- Email
+VIEWS.email = function () {
+  var list = D.EmailFound.filter(function (f) { return f.status === 'new'; });
+  var html = topBar('Found in your email', { right: list.length > 1 ? '<button class="pill dark" data-act="mailall">Confirm all</button>' : '' });
+  html += '<div class="scroll">' + bankAlertsBlock() + '<div class="sec-h"><h2>Bill emails</h2></div><p class="note" style="margin:0;padding:0 20px 6px;font-size:13px;line-height:1.45">Read from bill and statement emails in Gmail every morning. Nothing is added until you confirm.</p>' +
+    '<div style="display:flex;justify-content:space-between;padding:0 20px 12px" class="note"><span>Checks Gmail every morning · ' + L.setting(D, 'emailHour', 9) + ':00</span><a href="#" data-act="mailscan" style="font-weight:600;text-decoration:none">Check now</a></div><div class="wrap" style="display:flex;flex-direction:column;gap:12px">';
+  if (!list.length) html += '<div class="empty">Nothing new. Tip: add the biller’s email address to a bill (Edit bill), so its amount and due date are picked up every month.</div>';
+  list.forEach(function (f) {
+    var b = f.billId ? L.bill(D, f.billId) : null, plan = b ? L.planFor(D, b.id, f.month) : null, amt = num(f.amount);
+    var tag = !b ? ['New bill', '#FFEDD5', '#9A3412'] : plan && amt > num(plan.amount) + 0.5 ? [inr(amt - num(plan.amount)) + ' over plan', '#FFEDD5', '#9A3412'] : ['Within plan', '#E6F2F0', '#0F3D38'];
+    html += '<div class="list" style="margin:0;padding:14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><div style="font-weight:600">' + esc(b ? b.name : f.billName) + '</div><div class="note" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(f.subject || f.sender) + '</div></div><span class="tag" style="background:' + tag[1] + ';color:' + tag[2] + '">' + tag[0] + '</span></div>' +
+      '<div class="grid2"><div class="preview" style="gap:2px"><span class="note">Amount</span><b style="font-size:16px">' + (f.amount !== '' ? inr(amt, true) : 'Not found') + '</b></div><div class="preview" style="gap:2px"><span class="note">Pay by</span><b style="font-size:16px">' + (f.dueDate ? L.dayLabel(f.dueDate) + ' ' + String(f.dueDate).slice(0, 4) : 'Not found') + '</b></div></div>' +
+      '<div style="display:flex;gap:8px"><button class="big" style="height:44px;font-size:14px" data-act="mailok" data-arg="' + f.id + '"' + (f.amount === '' ? ' disabled' : '') + '>' + (b ? 'Use for ' + L.MONTHS[+String(f.month).slice(5, 7) - 1] : 'Add as bill') + '</button><button class="big ghost" style="height:44px;width:auto;padding:0 14px;font-size:14px" data-act="mailedit" data-arg="' + f.id + '">Edit</button><button class="big ghost" style="height:44px;width:auto;padding:0 14px;font-size:14px" data-act="mailno" data-arg="' + f.id + '">Ignore</button></div></div>';
+  });
+  html += '</div></div>';
+  return html;
+};
+on('mailscan', function () { call('api_scanEmail').then(apply).then(function (r) { toast(r.found ? r.found + ' new bill email(s) found' : 'Nothing new'); }); });
+on('mailok', function (id) { call('api_confirmEmail', id, {}).then(apply).then(function () { toast('Added to the forecast'); }); });
+on('mailno', function (id) { call('api_ignoreEmail', id).then(apply); });
+on('mailall', function () { var ids = D.EmailFound.filter(function (f) { return f.status === 'new' && f.amount !== ''; }).map(function (f) { return f.id; }); ids.reduce(function (p, id) { return p.then(function () { return call('api_confirmEmail', id, {}).then(apply); }); }, Promise.resolve()).then(function () { toast('All confirmed'); }); });
+on('mailedit', function (id) {
+  var f = L.byId(D.EmailFound, id);
+  S.sheet = function () {
+    return '<div class="sheet-bg" data-act="closesheet"><div class="sheet" data-act="noop"><div class="handle"></div><h1 style="margin:0;font:600 20px Space Grotesk,sans-serif">Correct before confirming</h1>' +
+      (f.billId ? '' : '<div class="field"><label for="mname">Bill name</label><input class="inp" id="mname" value="' + esc(f.billName) + '"></div>') +
+      '<div class="field"><label for="mamt">Amount</label><input class="inp" id="mamt" inputmode="decimal" value="' + esc(f.amount) + '"></div>' +
+      '<div class="field"><label for="mdue">Due date</label><input class="inp" type="date" id="mdue" value="' + esc(f.dueDate) + '"></div>' +
+      '<button class="big" data-act="mailsave" data-arg="' + id + '">Confirm</button></div></div>';
+  };
+  render();
+});
+on('mailsave', function (id) { var e = { amount: val('mamt'), dueDate: val('mdue') }; if (document.getElementById('mname')) e.name = val('mname'); S.sheet = null; call('api_confirmEmail', id, e).then(apply).then(function () { toast('Added to the forecast'); }); });
+
+
+// ---- bank alert emails: switch, check now, and what was read
+function bankAlertsBlock() {
+  var on = !!(D.meta && D.meta.bankScan), withDigits = D.Accounts.filter(function (a) { return String(a.digits || '').trim(); });
+  var log = (D.MailLog || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 12);
+  var html = '<div class="sec-h"><h2>Bank alerts</h2><span>' + (on ? 'checked every hour' : 'off') + '</span></div><div class="wrap" style="display:flex;flex-direction:column;gap:10px">' +
+    '<div class="toggle"><div><div style="font-weight:500">Add entries from bank alert emails</div><div class="note">' +
+    (withDigits.length ? 'Matching ' + withDigits.map(function (a) { return esc(a.name) + ' ••' + esc(String(a.digits).split(',')[0]); }).join(', ') : 'First add the last digits of your account numbers (open an account › ✏️)') +
+    '</div></div><button class="sw ' + (on ? 'on' : '') + '" data-act="banktoggle" aria-label="Bank alerts on or off"></button></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center" class="note"><span>Transfers between your own accounts are joined into one transfer. Money you already entered is not added twice.</span></div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" data-act="bankscan">Check bank emails now</button><button class="pill" data-act="smsopen">Paste bank SMS</button></div>';
+  if (log.length) html += '<div class="list" style="margin:0">' + log.map(function (l) {
+    var e = l.entryId ? L.byId(D.Entries, l.entryId) : null, skipped = /^skipped/.test(l.result);
+    return '<div class="row"' + (e ? ' data-act="entry" data-arg="' + e.id + '"' : ' style="cursor:default"') + '><div class="main"><span class="t" style="font-size:14px">' + (l.amount ? (l.direction === 'in' ? '+' : '−') + inr(num(l.amount)) : '—') + (l.account ? ' · ' + esc(accName(l.account)) : '') + '</span><span class="s" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (e ? esc(e.text) + ' · ' + entrySub(e, false) : esc(l.text)) + '</span></div>' +
+      '<div class="r"><span class="s">' + L.dayLabel(l.date) + '</span><span class="s" style="font-weight:500;color:' + (skipped ? '#4B5552' : '#0F766E') + '">' + esc(skipped ? 'Skipped' : l.result === 'added' ? 'Added' : l.result === 'matched your entry' ? 'Already there' : 'Transfer') + '</span></div></div>';
+  }).join('') + '</div>';
+  return html + '</div>';
+}
+on('banktoggle', function () {
+  var on = !(D.meta && D.meta.bankScan);
+  if (on && !D.Accounts.some(function (a) { return String(a.digits || '').trim(); })) { toast('First add the last digits of an account'); return; }
+  call('api_setBankScan', on).then(function () { D.meta.bankScan = on; render(); toast(on ? 'Bank alerts on — checked every hour' : 'Bank alerts off'); });
+});
+on('bankscan', function () {
+  call('api_scanBank').then(apply).then(function (r) { var x = r && r.result || {}; toast(x.note || ((x.added || 0) + ' added · ' + (x.matched || 0) + ' already there · ' + (x.read || 0) + ' read')); });
+});
+
+// ---- Settings
+VIEWS.settings = function () {
+  var meta = D.meta || {};
+  var rows = [['Accounts', D.Accounts.length], ['Bills', D.Bills.filter(function (b) { return b.status !== 'paused'; }).length + ' active · ' + D.Bills.filter(function (b) { return b.status === 'paused'; }).length + ' paused'], ['Entries', D.Entries.length.toLocaleString('en-IN')], ['Fixed deposits', D.FDs.length], ['SIPs', D.SIPs.length], ['Share trades', D.Shares.length]];
+  var prefs = [['remindDays', 'Bill reminder (days before)', 2], ['fdRemindDays', 'FD maturity reminder (days before)', 7], ['emailHour', 'Email check hour (0–23)', 9], ['brokerage.SKY.pct', 'SKY brokerage %', 2.5], ['brokerage.MO.flat', 'MO brokerage ₹ per order', 25], ['backupKeep', 'Monthly backups to keep', 24]];
+  return topBar('Settings', { back: '#/home' }) + '<div class="scroll"><div class="wrap" style="display:flex;flex-direction:column;gap:14px">' +
+    '<div class="list" style="margin:0;padding:14px;display:flex;flex-direction:column;gap:6px"><b>My Bills — Google Sheet</b><span class="note">Your tabs last rebuilt: ' + esc(L.setting(D, 'viewsBuiltAt', 'not yet')) + '</span>' + (meta.sheetUrl ? '<a href="' + esc(meta.sheetUrl) + '" target="_blank" style="font-weight:600">Open the sheet</a>' : '') +
+    '<div style="display:flex;gap:8px;margin-top:6px"><button class="pill" data-act="rebuild">Rebuild my tabs now</button><button class="pill" data-act="backup">Backup now</button></div></div>' +
+    (window.MyBills ? '<div><div class="sec-h" style="padding:0 4px 6px"><h2>Phone app</h2></div><div class="list" style="margin:0">' +
+      '<div class="toggle" style="border-radius:0"><div><div style="font-weight:500">Fingerprint lock</div><div class="note">Ask for your fingerprint when the app opens</div></div><button class="sw ' + (MyBills.isLock() ? 'on' : '') + '" data-act="phonelock" aria-label="Fingerprint lock"></button></div>' +
+      '<div class="row" style="cursor:default"><div class="main"><span class="t" style="font-size:14px">Bank SMS reading</span><span class="s">' + (MyBills.hasSms() ? 'On — bank SMS are added as they arrive' : 'Off — SMS permission not given') + '</span></div>' + (MyBills.hasSms() ? '' : '<button class="pill" data-act="phonesms">Allow</button>') + '</div>' +
+      '<div class="row" data-act="phonereset"><div class="main"><span class="t" style="font-size:14px">Change app link or key</span><span class="s">App version ' + esc(MyBills.version()) + '</span></div>' + ic('next', 16, '#9AA29E') + '</div></div></div>' : '') +
+    '<div><div class="sec-h" style="padding:0 4px 6px"><h2>In the app</h2></div><div class="list" style="margin:0">' + rows.map(function (r) { return '<div class="row" style="cursor:default"><div class="main"><span class="t">' + r[0] + '</span></div><b>' + r[1] + '</b></div>'; }).join('') + '</div></div>' +
+    '<div><div class="sec-h" style="padding:0 4px 6px"><h2>Preferences</h2></div><div class="list" style="margin:0">' + prefs.map(function (p) { return '<div class="row" style="cursor:default"><div class="main"><span class="t" style="font-size:14px">' + p[1] + '</span></div><input class="inp" style="width:90px;height:40px;text-align:right" id="set_' + p[0].replace(/\./g, '_') + '" data-key="' + p[0] + '" value="' + esc(L.setting(D, p[0], p[2])) + '"></div>'; }).join('') + '</div>' +
+    '<button class="big" data-act="savesettings" style="margin-top:12px">Save preferences</button></div>' +
+    '<span class="note" style="text-align:center;padding-bottom:20px">Signed in as ' + esc(meta.user || '') + '</span></div></div>';
+};
+on('phonelock', function () { MyBills.setLock(!MyBills.isLock()); render(); toast(MyBills.isLock() ? 'Fingerprint lock on' : 'Fingerprint lock off'); });
+on('phonesms', function () { MyBills.askSms(); });
+on('phonereset', function () { if (confirm('Enter the app link and key again?')) MyBills.resetConfig(); });
+on('rebuild', function () { call('api_rebuildViews').then(apply).then(function () { toast('Your tabs are up to date'); }); });
+on('backup', function () { call('api_backupNow').then(apply).then(function (r) { toast('Saved ' + (r.result && r.result.name || 'backup')); }); });
+on('savesettings', function () {
+  var els = Array.prototype.slice.call(document.querySelectorAll('[data-key]'));
+  els.reduce(function (p, el) { return p.then(function () { var k = el.getAttribute('data-key'); if (String(L.setting(D, k, '')) === el.value) return; return call('api_saveSetting', k, el.value).then(apply); }); }, Promise.resolve()).then(function () { toast('Preferences saved'); });
+});
+
+load();
+</script>
+</body>
+</html>
