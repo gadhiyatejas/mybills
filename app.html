@@ -459,6 +459,7 @@ window.openEntry = function (id) {
   if (L.byId(D.Entries, id)) { ACT.entry(id); return; }
   google.script.run.withSuccessHandler(function (txt) { D = JSON.parse(txt); render(); if (L.byId(D.Entries, id)) ACT.entry(id); }).api_getData();
 };
+window.goTo = function (h) { if (!D) { S.pendingGo = h; return; } window.refreshData(); location.hash = h; };
 window.refreshData = function () {
   if (!D || S.busy) return;
   google.script.run.withSuccessHandler(function (txt) { var n = JSON.parse(txt); if (n.meta && n.meta.today) { TODAY = n.meta.today; CUR = L.monthOf(TODAY); } D = n; if (!S.sheet) render(); S.bannerShown = false; newBanner(); }).api_getData();
@@ -469,6 +470,7 @@ function load() {
     route();
     tellApp('ready');
     setTimeout(newBanner, 600);
+    if (S.pendingGo) { var pg = S.pendingGo; S.pendingGo = null; location.hash = pg; }
     if (S.pendingOpen) { var po = S.pendingOpen; S.pendingOpen = null; setTimeout(function () { window.openEntry(po); }, 300); }
   }).withFailureHandler(function (e) { tellApp('ready'); document.getElementById('app').innerHTML = '<div class="loading">Could not load your sheet.<br>' + esc(e && e.message) + '</div>'; }).api_getData();
 }
@@ -520,6 +522,9 @@ function on(act, fn) { ACT[act] = fn; }
 var ACT = {};
 document.addEventListener('click', function (ev) {
   var el = ev.target.closest('[data-act]'); if (!el) return;
+  // a normal link inside a pop-up (like "Edit bill") must still open its page
+  var link = ev.target.closest('a[href]');
+  if (link && el.contains(link) && !link.hasAttribute('data-act')) return;
   var fn = ACT[el.getAttribute('data-act')]; if (!fn) return;
   ev.preventDefault(); fn(el.getAttribute('data-arg'), el, ev);
 });
@@ -828,12 +833,13 @@ VIEWS.bill = function (id, month) {
     '<div class="field"><label for="bacc">' + (x.group === 'Income' ? 'Comes into' : 'Usually paid from') + '</label><select class="inp" id="bacc">' + accs.map(function (a) { return '<option value="' + a.id + '"' + (a.id === x.account ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></div>' +
     (x.group === 'Income' ? '' : '<div class="field"><label for="bto">Money goes to one of your accounts?</label><select class="inp" id="bto"><option value="">No — it is spent</option>' + accs.map(function (a) { return '<option value="' + a.id + '"' + (a.id === x.toAccount ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select><span class="note">e.g. Home loan → GBCB, Car loan → Car Loan. Counted as a transfer, not spending, in your accounts.</span></div>') +
     '<div class="toggle"><div><div style="font-weight:500">Counts as invested</div><div class="note">SIPs, RD — shown under Invested</div></div><button class="sw ' + (L.truthy(x.invested) ? 'on' : '') + '" data-act="binv" aria-label="Invested"></button></div>' +
-    '<div class="field"><label for="bmail">Biller’s email address (optional)</label><input class="inp" id="bmail" type="email" value="' + esc(x.emailSender) + '" placeholder="billing@provider.com"><span class="note">Amount and due date are read from this sender’s emails every morning.</span></div>' +
+    '<div class="field"><label for="bref">Bill ID</label><input class="inp" id="bref" value="' + esc(x.ref || ((String(x.note || '').match(/\d{6,}/g) || []).join(', '))) + '" placeholder="Consumer / CA / subscriber number"><span class="note">The number printed on this bill (electricity CA no., Tata Play subscriber ID…). When a bill SMS or email mentions it — even as XXXX5678 — its amount and due date are picked up for this bill.</span></div>' +
+    '<div class="field"><label for="bmail">Company name in SMS / email (optional)</label><input class="inp" id="bmail" value="' + esc(x.emailSender) + '" placeholder="e.g. Tata Play, TATAPL"><span class="note">Only needed if the messages don’t show the Bill ID. Separate several with commas.</span></div>' +
     '<div class="field"><label for="bnote">Note</label><input class="inp" id="bnote" value="' + esc(x.note) + '" placeholder="Account / CA number"></div>' +
     '<button class="big" data-act="bsave">Save bill</button></div></div>';
   return html;
 };
-function readBill() { var x = S.billEdit.b; x.name = val('bname'); x.dueDay = +val('bdue') || 1; x.account = val('bacc') || x.account; if (document.getElementById('bto')) x.toAccount = val('bto'); x.emailSender = val('bmail'); x.note = val('bnote'); S.billEdit.amount = val('bamt'); }
+function readBill() { var x = S.billEdit.b; x.name = val('bname'); x.dueDay = +val('bdue') || 1; x.account = val('bacc') || x.account; if (document.getElementById('bto')) x.toAccount = val('bto'); x.emailSender = val('bmail'); x.ref = val('bref'); x.note = val('bnote'); S.billEdit.amount = val('bamt'); }
 on('bset', function (a) { readBill(); var p = a.split('|'); S.billEdit.b[p[0]] = p[1]; render(); });
 on('binv', function () { readBill(); S.billEdit.b.invested = !L.truthy(S.billEdit.b.invested); render(); });
 on('brep', function (o) { readBill(); S.billEdit.b.months = { 'Every month': '', 'Every 2 months': '2,4,6,8,10,12', 'Every 3 months': '1,4,7,10', 'Once a year': String(+L.addMonths(CUR, 1).slice(5, 7)) }[o]; render(); });
@@ -1136,14 +1142,14 @@ on('isave', function (tab) {
 // ---- Email
 VIEWS.email = function () {
   var list = D.EmailFound.filter(function (f) { return f.status === 'new'; });
-  var html = topBar('Found in your email', { right: list.length > 1 ? '<button class="pill dark" data-act="mailall">Confirm all</button>' : '' });
-  html += '<div class="scroll">' + bankAlertsBlock() + '<div class="sec-h"><h2>Bill emails</h2></div><p class="note" style="margin:0;padding:0 20px 6px;font-size:13px;line-height:1.45">Read from bill and statement emails in Gmail every morning. Nothing is added until you confirm.</p>' +
+  var html = topBar('Email & SMS', { right: list.length > 1 ? '<button class="pill dark" data-act="mailall">Confirm all</button>' : '' });
+  html += '<div class="scroll">' + bankAlertsBlock() + '<div class="sec-h"><h2>Bills found</h2></div><p class="note" style="margin:0;padding:0 20px 6px;font-size:13px;line-height:1.45">Bill amounts and due dates read from your emails (every morning) and SMS (as they arrive, in the phone app). Nothing changes until you confirm.</p>' +
     '<div style="display:flex;justify-content:space-between;padding:0 20px 12px" class="note"><span>Checks Gmail every morning · ' + L.setting(D, 'emailHour', 9) + ':00</span><a href="#" data-act="mailscan" style="font-weight:600;text-decoration:none">Check now</a></div><div class="wrap" style="display:flex;flex-direction:column;gap:12px">';
-  if (!list.length) html += '<div class="empty">Nothing new. Tip: add the biller’s email address to a bill (Edit bill), so its amount and due date are picked up every month.</div>';
+  if (!list.length) html += '<div class="empty">Nothing new. Tip: in Edit bill, fill in “Find this bill in email / SMS by” (for example Tata Play) so its bill is picked up every month.</div>';
   list.forEach(function (f) {
     var b = f.billId ? L.bill(D, f.billId) : null, plan = b ? L.planFor(D, b.id, f.month) : null, amt = num(f.amount);
     var tag = !b ? ['New bill', '#FFEDD5', '#9A3412'] : plan && amt > num(plan.amount) + 0.5 ? [inr(amt - num(plan.amount)) + ' over plan', '#FFEDD5', '#9A3412'] : ['Within plan', '#E6F2F0', '#0F3D38'];
-    html += '<div class="list" style="margin:0;padding:14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><div style="font-weight:600">' + esc(b ? b.name : f.billName) + '</div><div class="note" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(f.subject || f.sender) + '</div></div><span class="tag" style="background:' + tag[1] + ';color:' + tag[2] + '">' + tag[0] + '</span></div>' +
+    html += '<div class="list" style="margin:0;padding:14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><div style="font-weight:600">' + esc(b ? b.name : f.billName) + (/^SMS /.test(String(f.sender)) ? ' <span class="tag transfer" style="vertical-align:middle">SMS</span>' : ' <span class="tag" style="vertical-align:middle">Email</span>') + '</div><div class="note" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(f.subject || f.sender) + '</div></div><span class="tag" style="background:' + tag[1] + ';color:' + tag[2] + '">' + tag[0] + '</span></div>' +
       '<div class="grid2"><div class="preview" style="gap:2px"><span class="note">Amount</span><b style="font-size:16px">' + (f.amount !== '' ? inr(amt, true) : 'Not found') + '</b></div><div class="preview" style="gap:2px"><span class="note">Pay by</span><b style="font-size:16px">' + (f.dueDate ? L.dayLabel(f.dueDate) + ' ' + String(f.dueDate).slice(0, 4) : 'Not found') + '</b></div></div>' +
       '<div style="display:flex;gap:8px"><button class="big" style="height:44px;font-size:14px" data-act="mailok" data-arg="' + f.id + '"' + (f.amount === '' ? ' disabled' : '') + '>' + (b ? 'Use for ' + L.MONTHS[+String(f.month).slice(5, 7) - 1] : 'Add as bill') + '</button><button class="big ghost" style="height:44px;width:auto;padding:0 14px;font-size:14px" data-act="mailedit" data-arg="' + f.id + '">Edit</button><button class="big ghost" style="height:44px;width:auto;padding:0 14px;font-size:14px" data-act="mailno" data-arg="' + f.id + '">Ignore</button></div></div>';
   });
